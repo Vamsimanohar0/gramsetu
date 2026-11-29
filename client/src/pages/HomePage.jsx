@@ -1,6 +1,32 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import {
+  ArrowRight,
+  Building2,
+  CheckCircle2,
+  ChevronDown,
+  CircleHelp,
+  Droplets,
+  FileText,
+  Globe,
+  ImagePlus,
+  Landmark,
+  Lightbulb,
+  MapPin,
+  Mic,
+  PawPrint,
+  RefreshCw,
+  Route as RoadIcon,
+  Search,
+  ShieldCheck,
+  Smartphone,
+  Trash2,
+  Trees,
+  Users,
+  Zap,
+} from 'lucide-react';
 import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
 import LanguageModal from '../components/LanguageModal';
 import '../styles/home.css';
 
@@ -9,28 +35,29 @@ const FAQ_ITEMS = [
     q: 'How do I register a complaint?',
     a: (
       <>
-        Click <strong>File a Complaint</strong> on the homepage. Fill in the issue details, choose a
-        category, optionally use English or Telugu speech-to-text, attach photos, or pin the issue
-        location on the map. Submit — and your Complaint ID appears immediately on screen.
+        Click <strong>Register Complaint</strong> on the homepage. Choose either{' '}
+        <strong>Anonymous Complaint</strong> or <strong>Share My Details</strong>, select your
+        village and category, optionally dictate in English or Telugu, attach up to 6 photos, or
+        pin the issue location on the map. Your Complaint ID appears on screen right away.
       </>
     ),
   },
   {
-    q: 'Can I track my complaint?',
+    q: 'Can I track my complaint status?',
     a: (
       <>
-        Yes. Open the <strong>Track Complaint</strong> page and enter your Complaint ID and registered
-        mobile number. You&apos;ll see your current stage and official status history recorded by
-        Panchayat officials, and the page refreshes automatically while open.
+        Yes. Open <strong>Track Complaint</strong> and enter your Complaint ID and registered mobile
+        number. You will see the current stage and official status history, and the page refreshes
+        automatically while open.
       </>
     ),
   },
   {
-    q: 'Do I need an account to file a complaint?',
+    q: 'Do I need an account to file or support a complaint?',
     a: (
       <>
-        No citizen account or password is needed to file, track, or support a complaint.
-        Simply save your generated Complaint ID and mobile number to check status updates anytime.
+        No citizen account or password is required to register, look up, track, or support a
+        complaint. Save your Complaint ID and mobile number to check status updates anytime.
       </>
     ),
   },
@@ -39,7 +66,7 @@ const FAQ_ITEMS = [
     a: (
       <>
         Yes. You can attach up to <strong>6 photos</strong> (JPG, JPEG, or PNG) per complaint from
-        your device. Clear images help Panchayat officials review the issue accurately.
+        your phone or computer to help Panchayat officials review the issue accurately.
       </>
     ),
   },
@@ -47,889 +74,503 @@ const FAQ_ITEMS = [
     q: 'Can I use voice input for my complaint?',
     a: (
       <>
-        Yes — in supported browsers, select <strong>English</strong> or <strong>తెలుగు</strong> next
-        to the microphone button on the complaint form to dictate text directly into the
-        description box. No audio recording is stored, and typing is always available.
+        Yes. In supported browsers, select <strong>English (India)</strong> or{' '}
+        <strong>తెలుగు (Telugu)</strong> next to the microphone button on the complaint form to
+        dictate text directly into the description box. Typing is always available too.
       </>
     ),
   },
   {
-    q: 'How is resolution time handled?',
+    q: 'How is resolution feedback handled?',
     a: (
       <>
-        Timelines vary depending on the complaint type and Panchayat review. Once Panchayat officials
-        update your complaint to <strong>Resolved</strong>, you can rate the outcome or reopen it
-        from Track Complaint if the issue remains unfixed.
+        Once Panchayat officials mark your complaint as <strong>Resolved</strong>, you can submit a
+        star rating and confirmation or reopen the complaint from the Track Complaint page if the
+        issue remains unresolved.
       </>
     ),
   },
   {
-    q: 'Is my complaint information kept private?',
+    q: 'How does citizen privacy work?',
     a: (
       <>
-        Your name and mobile number are masked on tracking views and visible only to authorized
-        Panchayat officials. Public complaint maps display only privacy-safe approximate areas rather
-        than exact addresses.
+        You control your privacy at registration: in <strong>Anonymous Complaint</strong> mode your
+        name is not collected and your mobile number is hidden from Panchayat dashboards; in{' '}
+        <strong>Share My Details</strong> mode your details are shared only after you explicitly
+        agree in the consent dialog. Public maps display only approximate locations.
       </>
     ),
   },
 ];
 
 const CATEGORIES = [
-  { icon: '💡', title: 'Street Lights', desc: 'Broken or missing lights on roads and public spaces.' },
-  { icon: '🛣', title: 'Roads', desc: 'Potholes, damaged roads, or missing road signs.' },
-  { icon: '💧', title: 'Water Supply', desc: 'No water, contamination, or leaking pipelines.' },
-  { icon: '🗑', title: 'Sanitation', desc: 'Garbage overflow, blocked drains, or open defecation.' },
-  { icon: '🌳', title: 'Environment', desc: 'Illegal dumping, deforestation, or pollution incidents.' },
-  { icon: '⚡', title: 'Electricity', desc: 'Power cuts, exposed wiring, or faulty transformers.' },
-  { icon: '🏫', title: 'Public Infrastructure', desc: 'Damaged schools, hospitals, or community buildings.' },
-  { icon: '🐄', title: 'Animal Issues', desc: 'Stray animals, injured cattle, or livestock on roads.' },
+  {
+    icon: Lightbulb,
+    tag: 'Infrastructure',
+    title: 'Street Lights',
+    desc: 'Broken or missing lights on roads and public spaces.',
+  },
+  {
+    icon: RoadIcon,
+    tag: 'Transport',
+    title: 'Roads',
+    desc: 'Potholes, damaged roads, or missing road signs.',
+  },
+  {
+    icon: Droplets,
+    tag: 'Utilities',
+    title: 'Water Supply',
+    desc: 'No water supply, contamination, or leaking pipelines.',
+  },
+  {
+    icon: Trash2,
+    tag: 'Cleanliness',
+    title: 'Sanitation',
+    desc: 'Garbage overflow, blocked drains, or sanitation issues.',
+  },
+  {
+    icon: Trees,
+    tag: 'Surroundings',
+    title: 'Environment',
+    desc: 'Illegal dumping, tree damage, or local pollution incidents.',
+  },
+  {
+    icon: Zap,
+    tag: 'Power',
+    title: 'Electricity',
+    desc: 'Power cuts, exposed wiring, or faulty transformers.',
+  },
+  {
+    icon: Building2,
+    tag: 'Civic Spaces',
+    title: 'Public Infrastructure',
+    desc: 'Damaged schools, health centres, or community halls.',
+  },
+  {
+    icon: PawPrint,
+    tag: 'Safety',
+    title: 'Animal Issues',
+    desc: 'Stray animals, injured cattle, or livestock hazards.',
+  },
 ];
 
-const TICKER_ITEMS = [
-  '🟢 Pothole fixed in Gudlavalleru',
-  '🟢 Water supply restored in Eluru',
-  '🟢 Street light replaced in Vijayawada',
-  '🟢 Drain cleared in Nuzividu',
-  '🟢 Animal issue resolved in Machilipatnam',
-  '🟢 Electricity fault fixed in Kaikaluru',
+const PILLARS = [
+  {
+    icon: ShieldCheck,
+    title: 'Anonymous or Consent',
+    desc: 'Choose full anonymity or explicit contact consent.',
+  },
+  {
+    icon: RefreshCw,
+    title: 'Auto Status Refresh',
+    desc: 'Status updates refresh cleanly while tracking is open.',
+  },
+  {
+    icon: MapPin,
+    title: 'Privacy-Safe Mapping',
+    desc: 'Optional GPS pin with approximate public areas.',
+  },
+  {
+    icon: Users,
+    title: 'Zero Login Needed',
+    desc: 'File, track, and support complaints without accounts.',
+  },
+];
+
+const WORKFLOW_STEPS = [
+  {
+    step: '01',
+    icon: FileText,
+    title: 'Register Complaint',
+    desc: 'Choose privacy mode, add issue details, optional photos, voice input, or map pin.',
+  },
+  {
+    step: '02',
+    icon: Landmark,
+    title: 'Panchayat Review',
+    desc: 'Authorized officials in your village Panchayat verify and assign the complaint.',
+  },
+  {
+    step: '03',
+    icon: Search,
+    title: 'Track Progress',
+    desc: 'Follow each stage live on Track Complaint with your Complaint ID and mobile.',
+  },
+  {
+    step: '04',
+    icon: CheckCircle2,
+    title: 'Confirm Resolution',
+    desc: 'Rate completed work or reopen the complaint if the issue needs attention.',
+  },
+];
+
+const CAPABILITY_CARDS = [
+  {
+    icon: ShieldCheck,
+    value: '2 Modes',
+    label: 'Privacy Choices',
+    desc: 'File under Anonymous Complaint or explicit Share My Details consent.',
+  },
+  {
+    icon: ImagePlus,
+    value: 'Up to 6',
+    label: 'Evidence Photos',
+    desc: 'Attach clear JPG or PNG photos to help Panchayat field inspections.',
+  },
+  {
+    icon: Globe,
+    value: '3 Languages',
+    label: 'Multilingual Access',
+    desc: 'Switch portal language seamlessly between English, Telugu, and Hindi.',
+  },
+  {
+    icon: CheckCircle2,
+    value: '6 Stages',
+    label: 'Tracked Lifecycle',
+    desc: 'Submitted, Verified, Assigned, In Progress, Resolved, or Rejected.',
+  },
 ];
 
 export default function HomePage() {
-  const canvasRef = useRef(null);
-  const statsSectionRef = useRef(null);
-  const [openFaq, setOpenFaq] = useState(null);
-  const [statsAnimated, setStatsAnimated] = useState(false);
-  const [counts, setCounts] = useState([0, 0, 0, 0]);
+  const [openFaq, setOpenFaq] = useState(0);
 
   useEffect(() => {
-    document.title = 'GRAMSETU';
+    document.title = 'GRAMSETU - Village Grievance Management Portal';
   }, []);
-
-  // Animated wave canvas (exact port of index.php #waveCanvas)
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return undefined;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return undefined;
-
-    function resize() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
-    resize();
-    window.addEventListener('resize', resize);
-
-    let time = 0;
-    let rafId = 0;
-    const NUM_LAYERS = 16;
-
-    const layers = Array.from({ length: NUM_LAYERS }, (_, i) => {
-      const t = i / (NUM_LAYERS - 1);
-      const hue = 105 + t * 22;
-      const sat = 55 + t * 38;
-      const lit = 11 + t * 38;
-      return {
-        ringFraction: 0.45 + t * 0.55,
-        rotSpeed: 0.003 + (1 - t) * 0.006,
-        rotDir: i % 2 === 0 ? 1 : -1,
-        waveAmp: 0.018 + (1 - t) * 0.06,
-        waveFreq: 2 + Math.floor((1 - t) * 5),
-        wavePhase: (i / NUM_LAYERS) * Math.PI * 2.7,
-        pulseAmp: 0.022,
-        pulseFreq: 0.018 + (1 - t) * 0.012,
-        color: `hsl(${hue}, ${sat}%, ${lit}%)`,
-        segments: 320,
-      };
-    });
-
-    function drawLayer(layer, cx, cy, baseR, t) {
-      const r =
-        baseR *
-        layer.ringFraction *
-        (1 + layer.pulseAmp * Math.sin(layer.pulseFreq * t + layer.wavePhase));
-      const angle = layer.rotDir * layer.rotSpeed * t;
-
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(angle);
-      ctx.beginPath();
-      for (let s = 0; s <= layer.segments; s += 1) {
-        const theta = (s / layer.segments) * Math.PI * 2;
-        const wave =
-          1 +
-          layer.waveAmp *
-            Math.sin(layer.waveFreq * theta + layer.wavePhase + t * 0.025 * layer.rotDir);
-        const rx = r * wave * 1.12;
-        const ry = r * wave * 0.9;
-        const px = rx * Math.cos(theta);
-        const py = ry * Math.sin(theta);
-        if (s === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-      ctx.fillStyle = layer.color;
-      ctx.fill();
-      ctx.restore();
-    }
-
-    function draw() {
-      const W = canvas.width;
-      const H = canvas.height;
-      const cx = W / 2;
-      const cy = H / 2;
-      const baseR = Math.max(W, H) * 0.74;
-
-      ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = 'hsl(127, 93%, 49%)';
-      ctx.fillRect(0, 0, W, H);
-
-      for (let i = NUM_LAYERS - 1; i >= 0; i -= 1) {
-        drawLayer(layers[i], cx, cy, baseR, time);
-      }
-
-      const innerR = baseR * 0.45 * 0.95;
-      const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, innerR);
-      grad.addColorStop(0, '#0c0e1c');
-      grad.addColorStop(0.58, '#0c0e1c');
-      grad.addColorStop(0.8, 'rgba(12,14,28,0.5)');
-      grad.addColorStop(1, 'rgba(12,14,28,0)');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, W, H);
-
-      time += 1;
-      rafId = requestAnimationFrame(draw);
-    }
-
-    draw();
-    return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener('resize', resize);
-    };
-  }, []);
-
-  // Stats count-up animation via IntersectionObserver
-  useEffect(() => {
-    const targets = [15248, 12731, 83, 145];
-    const section = statsSectionRef.current;
-    if (!section) return undefined;
-
-    function easeOutExpo(t) {
-      return t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          setStatsAnimated(true);
-          const duration = 2200;
-          const start = performance.now();
-
-          function step(now) {
-            const elapsed = now - start;
-            const progress = Math.min(elapsed / duration, 1);
-            const eased = easeOutExpo(progress);
-            setCounts(
-              targets.map((target) => (progress < 1 ? Math.floor(eased * target) : target))
-            );
-            if (progress < 1) {
-              requestAnimationFrame(step);
-            }
-          }
-
-          requestAnimationFrame(step);
-          observer.disconnect();
-        });
-      },
-      { threshold: 0.25 }
-    );
-
-    observer.observe(section);
-    return () => observer.disconnect();
-  }, []);
-
-  const handleCardMouseMove = (e) => {
-    const card = e.currentTarget;
-    const rect = card.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    card.style.transform = `translateY(-10px) rotateX(${-y * 10}deg) rotateY(${x * 10}deg)`;
-  };
-
-  const handleCardMouseLeave = (e) => {
-    e.currentTarget.style.transform = '';
-  };
 
   return (
     <div className="page-home">
-      <section className="hero">
-        <canvas id="waveCanvas" ref={canvasRef} />
-        <Navbar />
+      <Navbar />
 
-        <section className="hero">
-          <div className="hero-content">
-            <div className="hero-badge" data-lang="hero_badge">
-              <span>🌱 Your Voice, Your Village</span>
-            </div>
+      <main>
+        {/* HERO SECTION */}
+        <section className="home-hero-section">
+          <div className="gs-container">
+            <div className="home-hero-card">
+              <video className="home-hero-video" autoPlay loop muted playsInline>
+                <source src="/banner.mp4" type="video/mp4" />
+              </video>
+              <div className="home-hero-scrim" aria-hidden="true" />
 
-            <h1 data-lang="hero_title">
-              <span>Stronger Villages</span> <br />
-              <span>Start with </span>
-              <span>Your Voice</span>
-            </h1>
+              <div className="home-hero-content">
+                <div className="home-eyebrow" data-lang="hero_badge">
+                  <ShieldCheck size={15} />
+                  <span>Citizen-First Village Governance</span>
+                </div>
 
-            <p data-lang="hero_desc">
-              <span>
-                Report local issues directly to your Panchayat and track progress in real-time.
-                Together we can build cleaner, safer and stronger communities.
-              </span>
-            </p>
+                <h1 className="home-hero-title" data-lang="hero_title">
+                  Stronger Villages
+                  <br />
+                  Start with{' '}
+                  <span className="home-hero-highlight">Your Voice.</span>
+                </h1>
 
-            <div className="hero-buttons">
-              <Link to="/complaint" className="btn-primary" data-lang="complaint_btn">
-                <span>📝 File a Complaint</span>
-              </Link>
+                <p className="home-hero-desc" data-lang="hero_desc">
+                  Report local civic issues directly to your Gram Panchayat, choose anonymous or
+                  consented reporting, and follow every update transparently from submission to
+                  resolution.
+                </p>
 
-              <Link to="/track" className="btn-secondary" data-lang="track_btn">
-                <span>🔍 Track Complaint</span>
-              </Link>
-            </div>
-
-            <div className="hero-features">
-              <span>🛡 Secure &amp; Private</span>
-              <span>⚡ Quick Response</span>
-              <span>👥 For Every Citizen</span>
-            </div>
-          </div>
-        </section>
-      </section>
-
-      {/* HOW IT WORKS SECTION */}
-      <section className="hiw">
-        <div className="hiw__container">
-          <div className="hiw__header">
-            <span className="hiw__badge">⚙️ How It Works</span>
-            <h2 className="hiw__title">
-              Simple. <span className="hiw__title--green">Transparent.</span> Effective.
-            </h2>
-            <p className="hiw__subtitle">Four easy steps to get your village issue resolved.</p>
-          </div>
-
-          <div className="hiw__track">
-            <div className="hiw__card">
-              <div className="hiw__icon-wrap">
-                <span className="hiw__icon">📝</span>
-                <div className="hiw__icon-ring" />
-              </div>
-              <span className="hiw__step-num">01</span>
-              <h3 className="hiw__card-title">Register Complaint</h3>
-              <p className="hiw__card-desc">
-                Submit issue details, photos, map pin, or voice-to-text easily from your phone.
-              </p>
-            </div>
-
-            <div className="hiw__arrow">
-              <svg viewBox="0 0 60 20" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <filter id="glow1">
-                    <feGaussianBlur stdDeviation="2.5" result="coloredBlur" />
-                    <feMerge>
-                      <feMergeNode in="coloredBlur" />
-                      <feMergeNode in="SourceGraphic" />
-                    </feMerge>
-                  </filter>
-                </defs>
-                <path
-                  d="M0 10 Q15 3 30 10 Q45 17 60 10"
-                  stroke="#4ade80"
-                  strokeWidth="1.8"
-                  fill="none"
-                  strokeDasharray="4 3"
-                  filter="url(#glow1)"
-                  opacity="0.85"
-                />
-                <polygon points="56,6 64,10 56,14" fill="#4ade80" filter="url(#glow1)" opacity="0.85" />
-              </svg>
-            </div>
-
-            <div className="hiw__card">
-              <div className="hiw__icon-wrap">
-                <span className="hiw__icon">🏛️</span>
-                <div className="hiw__icon-ring" />
-              </div>
-              <span className="hiw__step-num">02</span>
-              <h3 className="hiw__card-title">Panchayat Review</h3>
-              <p className="hiw__card-desc">
-                Officials review and assign the complaint to the right department.
-              </p>
-            </div>
-
-            <div className="hiw__arrow">
-              <svg viewBox="0 0 60 20" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <filter id="glow2">
-                    <feGaussianBlur stdDeviation="2.5" result="coloredBlur" />
-                    <feMerge>
-                      <feMergeNode in="coloredBlur" />
-                      <feMergeNode in="SourceGraphic" />
-                    </feMerge>
-                  </filter>
-                </defs>
-                <path
-                  d="M0 10 Q15 3 30 10 Q45 17 60 10"
-                  stroke="#4ade80"
-                  strokeWidth="1.8"
-                  fill="none"
-                  strokeDasharray="4 3"
-                  filter="url(#glow2)"
-                  opacity="0.85"
-                />
-                <polygon points="56,6 64,10 56,14" fill="#4ade80" filter="url(#glow2)" opacity="0.85" />
-              </svg>
-            </div>
-
-            <div className="hiw__card">
-              <div className="hiw__icon-wrap">
-                <span className="hiw__icon">📍</span>
-                <div className="hiw__icon-ring" />
-              </div>
-              <span className="hiw__step-num">03</span>
-              <h3 className="hiw__card-title">Track Progress</h3>
-              <p className="hiw__card-desc">
-                Receive live updates at every stage — no more chasing officials.
-              </p>
-            </div>
-
-            <div className="hiw__arrow">
-              <svg viewBox="0 0 60 20" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <filter id="glow3">
-                    <feGaussianBlur stdDeviation="2.5" result="coloredBlur" />
-                    <feMerge>
-                      <feMergeNode in="coloredBlur" />
-                      <feMergeNode in="SourceGraphic" />
-                    </feMerge>
-                  </filter>
-                </defs>
-                <path
-                  d="M0 10 Q15 3 30 10 Q45 17 60 10"
-                  stroke="#4ade80"
-                  strokeWidth="1.8"
-                  fill="none"
-                  strokeDasharray="4 3"
-                  filter="url(#glow3)"
-                  opacity="0.85"
-                />
-                <polygon points="56,6 64,10 56,14" fill="#4ade80" filter="url(#glow3)" opacity="0.85" />
-              </svg>
-            </div>
-
-            <div className="hiw__card hiw__card--last">
-              <div className="hiw__icon-wrap">
-                <span className="hiw__icon">✅</span>
-                <div className="hiw__icon-ring" />
-              </div>
-              <span className="hiw__step-num">04</span>
-              <h3 className="hiw__card-title">Resolution</h3>
-              <p className="hiw__card-desc">
-                Issue resolved and marked completed. Your village grows stronger.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* WHY USE GRAMSETU SECTION */}
-      <section className="why">
-        <div className="why__container">
-          <div className="why__left">
-            <div className="why__illustration">
-              <div className="why__phone">
-                <div className="why__phone-screen">
-                  <div className="why__phone-bar" />
-                  <div className="why__phone-line" />
-                  <div className="why__phone-line why__phone-line--short" />
-                  <div className="why__phone-badge">
-                    <span className="why__phone-dot" /> Complaint Filed
-                  </div>
-                  <div className="why__phone-line" />
-                  <div className="why__phone-line why__phone-line--short" />
+                <div className="home-hero-actions">
+                  <Link to="/complaint" className="gs-btn gs-btn-orange" data-lang="complaint_btn">
+                    <FileText size={17} />
+                    <span>File a Complaint</span>
+                    <ArrowRight size={16} />
+                  </Link>
+                  <Link to="/track" className="gs-btn gs-btn-secondary" data-lang="track_btn">
+                    <Search size={17} />
+                    <span>Track Complaint</span>
+                  </Link>
+                  <Link to="/map" className="gs-btn gs-btn-sage">
+                    <MapPin size={17} />
+                    <span>View Village Map</span>
+                  </Link>
                 </div>
               </div>
-
-              <div className="why__float-card why__float-card--tl">
-                <span className="why__float-icon">🛡️</span>
-                <span>100% Secure</span>
-              </div>
-              <div className="why__float-card why__float-card--br">
-                <span className="why__float-icon">✅</span>
-                <span>Track Online</span>
-              </div>
-
-              <div className="why__orb" />
-            </div>
-          </div>
-
-          <div className="why__right">
-            <div className="why__header">
-              <span className="why__badge">💡 Why GramSetu</span>
-              <h2 className="why__title">
-                Built for <span className="why__title--green">Every Citizen.</span>
-                <br />
-                Designed for <span className="why__title--green">Trust.</span>
-              </h2>
-              <p className="why__subtitle">
-                A platform that puts the power back in the hands of the people — simple, transparent,
-                and effective.
-              </p>
             </div>
 
-            <ul className="why__features">
-              <li className="why__feature">
-                <div className="why__feature-icon">🛡</div>
-                <div className="why__feature-body">
-                  <h4 className="why__feature-title">Secure Complaint Submission</h4>
-                  <p className="why__feature-desc">
-                    Your data is encrypted and visible only to authorised Panchayat officials.
-                  </p>
-                </div>
-              </li>
-              <li className="why__feature">
-                <div className="why__feature-icon">📱</div>
-                <div className="why__feature-body">
-                  <h4 className="why__feature-title">Mobile Friendly</h4>
-                  <p className="why__feature-desc">
-                    Works seamlessly on any smartphone — no app download required.
-                  </p>
-                </div>
-              </li>
-              <li className="why__feature">
-                <div className="why__feature-icon">🎤</div>
-                <div className="why__feature-body">
-                  <h4 className="why__feature-title">English &amp; Telugu Voice Input</h4>
-                  <p className="why__feature-desc">
-                    Prefer speaking? Dictate your complaint in English or Telugu directly into the form.
-                  </p>
-                </div>
-              </li>
-              <li className="why__feature">
-                <div className="why__feature-icon">📍</div>
-                <div className="why__feature-body">
-                  <h4 className="why__feature-title">Location Based Reporting</h4>
-                  <p className="why__feature-desc">
-                    Optionally pin the issue location on the map so Panchayat officials know where to inspect.
-                  </p>
-                </div>
-              </li>
-              <li className="why__feature">
-                <div className="why__feature-icon">🔄</div>
-                <div className="why__feature-body">
-                  <h4 className="why__feature-title">Auto-Refreshing Status</h4>
-                  <p className="why__feature-desc">
-                    Check your full status timeline anytime — with automatic status refresh while open.
-                  </p>
-                </div>
-              </li>
-              <li className="why__feature">
-                <div className="why__feature-icon">📊</div>
-                <div className="why__feature-body">
-                  <h4 className="why__feature-title">Transparency &amp; Accountability</h4>
-                  <p className="why__feature-desc">
-                    Public dashboards keep officials accountable to the community.
-                  </p>
-                </div>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      {/* COMPLAINT CATEGORIES SECTION */}
-      <section className="cats">
-        <div className="cats__container">
-          <div className="cats__header">
-            <span className="cats__badge">📋 What Can You Report?</span>
-            <h2 className="cats__title">
-              Know Your <span className="cats__title--green">Complaint Categories</span>
-            </h2>
-            <p className="cats__subtitle">
-              From broken streetlights to water issues — if it affects your village, report it.
-            </p>
-          </div>
-
-          <div className="cats__grid">
-            {CATEGORIES.map((cat) => (
-              <div key={cat.title} className="cats__card">
-                <div className="cats__icon-wrap">
-                  <span className="cats__icon">{cat.icon}</span>
-                  <div className="cats__icon-glow" />
-                </div>
-                <h3 className="cats__card-title">{cat.title}</h3>
-                <p className="cats__card-desc">{cat.desc}</p>
-                <span className="cats__arrow">→</span>
-              </div>
-            ))}
-          </div>
-
-          <div className="cats__cta">
-            <p className="cats__cta-text">
-              Don&apos;t see your issue? You can still file a custom complaint.
-            </p>
-            <Link to="/complaint" className="cats__cta-btn">
-              File a Custom Complaint →
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* LIVE STATISTICS SECTION */}
-      <section className="stats" ref={statsSectionRef}>
-        <div className="stats__divider stats__divider--top">
-          <svg viewBox="0 0 1440 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M0,30 C360,60 1080,0 1440,30 L1440,0 L0,0 Z" fill="#060d08" />
-          </svg>
-        </div>
-
-        <div className="stats__container">
-          <div className="stats__header">
-            <span className="stats__badge">📡 Live Data</span>
-            <h2 className="stats__title">
-              Real Impact. <span className="stats__title--green">Real Numbers.</span>
-            </h2>
-            <p className="stats__subtitle">
-              Updated in real-time from Panchayats across the network.
-            </p>
-          </div>
-
-          <div className="stats__grid">
-            <div
-              className="stats__card"
-              onMouseMove={handleCardMouseMove}
-              onMouseLeave={handleCardMouseLeave}
-            >
-              <div className="stats__card-inner">
-                <div className="stats__icon-ring">
-                  <span className="stats__icon">📝</span>
-                </div>
-                <div className="stats__number-wrap">
-                  <span className="stats__number">{counts[0].toLocaleString('en-IN')}</span>
-                </div>
-                <p className="stats__label">Complaints Registered</p>
-                <div className="stats__bar">
-                  <div
-                    className={`stats__bar-fill${statsAnimated ? ' animated' : ''}`}
-                    style={{ '--bar-w': '100%' }}
-                  />
-                </div>
-              </div>
-              <div className="stats__card-glow" />
-            </div>
-
-            <div
-              className="stats__card"
-              onMouseMove={handleCardMouseMove}
-              onMouseLeave={handleCardMouseLeave}
-            >
-              <div className="stats__card-inner">
-                <div className="stats__icon-ring">
-                  <span className="stats__icon">✅</span>
-                </div>
-                <div className="stats__number-wrap">
-                  <span className="stats__number">{counts[1].toLocaleString('en-IN')}</span>
-                </div>
-                <p className="stats__label">Complaints Resolved</p>
-                <div className="stats__bar">
-                  <div
-                    className={`stats__bar-fill${statsAnimated ? ' animated' : ''}`}
-                    style={{ '--bar-w': '83%' }}
-                  />
-                </div>
-              </div>
-              <div className="stats__card-glow" />
-            </div>
-
-            <div
-              className="stats__card stats__card--highlight"
-              onMouseMove={handleCardMouseMove}
-              onMouseLeave={handleCardMouseLeave}
-            >
-              <div className="stats__card-inner">
-                <div className="stats__icon-ring">
-                  <span className="stats__icon">📊</span>
-                </div>
-                <div className="stats__number-wrap">
-                  <span className="stats__number">{counts[2].toLocaleString('en-IN')}%</span>
-                </div>
-                <p className="stats__label">Resolution Rate</p>
-                <div className="stats__bar">
-                  <div
-                    className={`stats__bar-fill${statsAnimated ? ' animated' : ''}`}
-                    style={{ '--bar-w': '83%' }}
-                  />
-                </div>
-              </div>
-              <div className="stats__card-glow stats__card-glow--bright" />
-            </div>
-
-            <div
-              className="stats__card"
-              onMouseMove={handleCardMouseMove}
-              onMouseLeave={handleCardMouseLeave}
-            >
-              <div className="stats__card-inner">
-                <div className="stats__icon-ring">
-                  <span className="stats__icon">🏛️</span>
-                </div>
-                <div className="stats__number-wrap">
-                  <span className="stats__number">{counts[3].toLocaleString('en-IN')}</span>
-                </div>
-                <p className="stats__label">Active Panchayats</p>
-                <div className="stats__bar">
-                  <div
-                    className={`stats__bar-fill${statsAnimated ? ' animated' : ''}`}
-                    style={{ '--bar-w': '58%' }}
-                  />
-                </div>
-              </div>
-              <div className="stats__card-glow" />
-            </div>
-          </div>
-
-          <div className="stats__ticker">
-            <div className="stats__ticker-track">
-              {[...TICKER_ITEMS, ...TICKER_ITEMS].map((item, idx) => (
-                <span key={idx}>{item}</span>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="stats__divider stats__divider--bottom">
-          <svg viewBox="0 0 1440 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M0,30 C360,0 1080,60 1440,30 L1440,60 L0,60 Z" fill="#060d08" />
-          </svg>
-        </div>
-      </section>
-
-      {/* FAQ SECTION */}
-      <section className="faq">
-        <div className="faq__container">
-          <div className="faq__header">
-            <span className="faq__badge">❓ FAQ</span>
-            <h2 className="faq__title">
-              Got <span className="faq__title--green">Questions?</span>
-            </h2>
-            <p className="faq__subtitle">Everything you need to know about using GramSetu.</p>
-          </div>
-
-          <div className="faq__layout">
-            <div className="faq__list">
-              {FAQ_ITEMS.map((item, idx) => {
-                const isOpen = openFaq === idx;
+            {/* OVERLAPPING 4-PILLAR TRUST STRIP */}
+            <div className="home-trust-strip" aria-label="Portal highlights">
+              {PILLARS.map((item) => {
+                const Icon = item.icon;
                 return (
-                  <div key={item.q} className={`faq__item${isOpen ? ' open' : ''}`}>
-                    <button
-                      type="button"
-                      className="faq__question"
-                      aria-expanded={isOpen}
-                      onClick={() => setOpenFaq(isOpen ? null : idx)}
-                    >
-                      <span>{item.q}</span>
-                      <span className="faq__icon">
-                        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-                          <path
-                            className="faq__icon-h"
-                            d="M4 9h10"
-                            stroke="#4ade80"
-                            strokeWidth="1.8"
-                            strokeLinecap="round"
-                          />
-                          <path
-                            className="faq__icon-v"
-                            d="M9 4v10"
-                            stroke="#4ade80"
-                            strokeWidth="1.8"
-                            strokeLinecap="round"
-                          />
-                        </svg>
-                      </span>
-                    </button>
-                    <div className="faq__answer">
-                      <p>{item.a}</p>
+                  <div key={item.title} className="home-trust-item">
+                    <div className="home-trust-icon">
+                      <Icon size={20} />
+                    </div>
+                    <div>
+                      <h3>{item.title}</h3>
+                      <p>{item.desc}</p>
                     </div>
                   </div>
                 );
               })}
             </div>
+          </div>
+        </section>
 
-            <div className="faq__side">
-              <div className="faq__side-card">
-                <div className="faq__side-icon">🤝</div>
-                <h3 className="faq__side-title">Need complaint help?</h3>
-                <p className="faq__side-desc">
-                  Track your complaint status online anytime using your Complaint ID, or visit your
-                  local Gram Panchayat office for direct assistance.
+        {/* CATEGORIES GRID */}
+        <section id="categories" className="home-section">
+          <div className="gs-container">
+            <div className="home-section-head home-section-head--split">
+              <div>
+                <span className="home-section-pill">What Can You Report</span>
+                <h2 className="home-section-title">Community Issue Categories</h2>
+                <p className="home-section-sub">
+                  Select a category when filing your complaint so your Panchayat can route it quickly.
                 </p>
-                <Link to="/track" className="faq__side-btn">
-                  Track Complaint →
+              </div>
+              <Link to="/complaint" className="gs-btn gs-btn-secondary">
+                <span>Start New Report</span>
+                <ArrowRight size={16} />
+              </Link>
+            </div>
+
+            <div className="home-cat-grid">
+              {CATEGORIES.map((cat) => {
+                const Icon = cat.icon;
+                return (
+                  <Link key={cat.title} to="/complaint" className="home-cat-card">
+                    <div className="home-cat-top">
+                      <span className="home-cat-icon">
+                        <Icon size={22} />
+                      </span>
+                      <span className="home-cat-tag">{cat.tag}</span>
+                    </div>
+                    <h3>{cat.title}</h3>
+                    <p>{cat.desc}</p>
+                    <span className="home-cat-link">
+                      Report issue <ArrowRight size={14} />
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* HOW IT WORKS */}
+        <section id="how-it-works" className="home-section home-section--sage">
+          <div className="gs-container">
+            <div className="home-section-head home-section-head--center">
+              <span className="home-section-pill">How It Works</span>
+              <h2 className="home-section-title">Simple. Transparent. Accountable.</h2>
+              <p className="home-section-sub">
+                Four structured steps connect your complaint from your device to your local Panchayat.
+              </p>
+            </div>
+
+            <div className="home-steps-grid">
+              {WORKFLOW_STEPS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div key={item.step} className="home-step-card">
+                    <div className="home-step-top">
+                      <span className="home-step-icon">
+                        <Icon size={21} />
+                      </span>
+                      <span className="home-step-num">Step {item.step}</span>
+                    </div>
+                    <h3>{item.title}</h3>
+                    <p>{item.desc}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* WHY GRAMSETU & CAPABILITIES */}
+        <section id="about" className="home-section">
+          <div className="gs-container">
+            <div className="home-split-card">
+              <div className="home-split-visual">
+                <div className="home-preview-phone">
+                  <div className="home-preview-head">
+                    <span className="home-preview-dot" />
+                    <span>Complaint Status Preview</span>
+                  </div>
+                  <div className="home-preview-id">GS-2026-00124</div>
+                  <div className="home-preview-row">
+                    <span>Privacy Mode</span>
+                    <strong>Anonymous Citizen</strong>
+                  </div>
+                  <div className="home-preview-row">
+                    <span>Current Stage</span>
+                    <span className="gs-status-pill in-progress">In Progress</span>
+                  </div>
+                  <div className="home-preview-bar">
+                    <span />
+                  </div>
+                  <div className="home-preview-note">
+                    <ShieldCheck size={15} />
+                    <span>Personal details stay protected across every stage.</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="home-split-body">
+                <span className="home-section-pill">Why GramSetu</span>
+                <h2 className="home-section-title">
+                  Built for Every Citizen. Designed for Trust.
+                </h2>
+                <p className="home-section-sub">
+                  Accessible tools let villagers document issues accurately without visiting offices
+                  repeatedly.
+                </p>
+
+                <ul className="home-feature-list">
+                  <li>
+                    <span className="home-feature-icon">
+                      <ShieldCheck size={18} />
+                    </span>
+                    <div>
+                      <h4>Flexible Privacy Controls</h4>
+                      <p>
+                        Submit completely anonymously or agree explicitly before sharing contact
+                        details with Panchayat officials.
+                      </p>
+                    </div>
+                  </li>
+                  <li>
+                    <span className="home-feature-icon">
+                      <Mic size={18} />
+                    </span>
+                    <div>
+                      <h4>English &amp; Telugu Voice Input</h4>
+                      <p>
+                        Speak naturally to fill complaint descriptions faster in supported browsers.
+                      </p>
+                    </div>
+                  </li>
+                  <li>
+                    <span className="home-feature-icon">
+                      <MapPin size={18} />
+                    </span>
+                    <div>
+                      <h4>Optional Map Location Pin</h4>
+                      <p>
+                        Help officials locate the exact street or culvert while keeping public map
+                        pins approximate.
+                      </p>
+                    </div>
+                  </li>
+                  <li>
+                    <span className="home-feature-icon">
+                      <Smartphone size={18} />
+                    </span>
+                    <div>
+                      <h4>Find Lost Complaint IDs</h4>
+                      <p>
+                        Retrieve your submitted Complaint IDs anytime using your registered 10-digit
+                        mobile number.
+                      </p>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div className="home-cap-grid" aria-label="Portal capabilities">
+              {CAPABILITY_CARDS.map((card) => {
+                const Icon = card.icon;
+                return (
+                  <div key={card.label} className="home-cap-card">
+                    <span className="home-cap-icon">
+                      <Icon size={20} />
+                    </span>
+                    <div className="home-cap-value">{card.value}</div>
+                    <h3>{card.label}</h3>
+                    <p>{card.desc}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* FAQ SECTION */}
+        <section id="faq" className="home-section home-section--cream">
+          <div className="gs-container">
+            <div className="home-section-head home-section-head--center">
+              <span className="home-section-pill">
+                <CircleHelp size={14} /> Help &amp; FAQ
+              </span>
+              <h2 className="home-section-title">Frequently Asked Questions</h2>
+              <p className="home-section-sub">
+                Clear answers about filing, privacy options, tracking, and resolution feedback.
+              </p>
+            </div>
+
+            <div className="home-faq-layout">
+              <div className="home-faq-list">
+                {FAQ_ITEMS.map((item, idx) => {
+                  const isOpen = openFaq === idx;
+                  return (
+                    <div key={item.q} className={`home-faq-item${isOpen ? ' open' : ''}`}>
+                      <button
+                        type="button"
+                        className="home-faq-q"
+                        aria-expanded={isOpen}
+                        onClick={() => setOpenFaq(isOpen ? null : idx)}
+                      >
+                        <span>{item.q}</span>
+                        <ChevronDown size={18} className="home-faq-chevron" />
+                      </button>
+                      {isOpen && <div className="home-faq-a">{item.a}</div>}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <aside className="home-faq-side">
+                <div className="home-faq-side-icon">
+                  <Search size={24} />
+                </div>
+                <h3>Already Filed a Complaint?</h3>
+                <p>
+                  Enter your Complaint ID on the tracking page to view live Panchayat remarks,
+                  upload history, community support votes, and feedback options.
+                </p>
+                <Link to="/track" className="gs-btn gs-btn-primary" style={{ width: '100%' }}>
+                  <span>Track Your Complaint</span>
+                  <ArrowRight size={16} />
+                </Link>
+              </aside>
+            </div>
+          </div>
+        </section>
+
+        {/* FOREST GREEN CTA BANNER (Pomaii Bottom Banner Inspired) */}
+        <section className="home-cta-section">
+          <div className="gs-container">
+            <div className="home-cta-banner">
+              <div className="home-cta-copy">
+                <span className="home-cta-kicker">GramSetu Civic Portal</span>
+                <h2>Ready to Report an Issue in Your Village?</h2>
+                <p>
+                  Submit your concern to your Gram Panchayat in minutes or explore ongoing public
+                  complaints across villages on the community map.
+                </p>
+              </div>
+              <div className="home-cta-actions">
+                <Link to="/complaint" className="gs-btn gs-btn-orange">
+                  <FileText size={17} />
+                  <span>Register a Complaint</span>
+                  <ArrowRight size={16} />
+                </Link>
+                <Link to="/map" className="gs-btn gs-btn-secondary">
+                  <MapPin size={17} />
+                  <span>Explore Map</span>
                 </Link>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </main>
 
-      {/* FOOTER */}
-      <footer className="footer">
-        <div className="footer__container">
-          <div className="footer__top">
-            <div className="footer__brand">
-              <div className="footer__logo">
-                <span className="footer__logo-icon">
-                  <Link to="/" className="footer__logo">
-                    <img src="/gramsetu-logo.png" alt="GRAMSETU" />
-                  </Link>
-                </span>
-                <span className="footer__logo-text">
-                  Gram<span className="footer__logo-green">Setu</span>
-                </span>
-              </div>
-              <p className="footer__tagline">
-                Connecting citizens to their Panchayat.
-                <br />
-                Your voice. Your village. Your change.
-              </p>
-              <div className="footer__socials">
-                <a href="#twitter" className="footer__social" aria-label="Twitter">
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M23 3a10.9 10.9 0 01-3.14 1.53A4.48 4.48 0 0016 2a4.48 4.48 0 00-4.48 4.48v1A10.66 10.66 0 013 4s-4 9 5 13a11.64 11.64 0 01-7 2c9 5 20 0 20-11.5a4.5 4.5 0 00-.08-.83A7.72 7.72 0 0023 3z" />
-                  </svg>
-                </a>
-                <a href="#facebook" className="footer__social" aria-label="Facebook">
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z" />
-                  </svg>
-                </a>
-                <a href="#instagram" className="footer__social" aria-label="Instagram">
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-                    <circle cx="12" cy="12" r="4" />
-                    <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
-                  </svg>
-                </a>
-                <a href="#youtube" className="footer__social" aria-label="YouTube">
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M22.54 6.42a2.78 2.78 0 00-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 001.46 6.42 29 29 0 001 12a29 29 0 00.46 5.58 2.78 2.78 0 001.95 1.95C5.12 20 12 20 12 20s6.88 0 8.59-.47a2.78 2.78 0 001.95-1.95A29 29 0 0023 12a29 29 0 00-.46-5.58z" />
-                    <polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="currentColor" stroke="none" />
-                  </svg>
-                </a>
-              </div>
-            </div>
-
-            <div className="footer__links-group">
-              <h4 className="footer__group-title">Platform</h4>
-              <ul className="footer__links">
-                <li>
-                  <a href="#about">About GramSetu</a>
-                </li>
-                <li>
-                  <a href="#how-it-works">How It Works</a>
-                </li>
-                <li>
-                  <a href="#categories">Complaint Categories</a>
-                </li>
-                <li>
-                  <a href="#stats">Live Statistics</a>
-                </li>
-              </ul>
-            </div>
-
-            <div className="footer__links-group">
-              <h4 className="footer__group-title">Quick Access</h4>
-              <ul className="footer__links">
-                <li>
-                  <Link to="/complaint">File a Complaint</Link>
-                </li>
-                <li>
-                  <Link to="/track">Track Complaint</Link>
-                </li>
-                <li>
-                  <Link to="/admin/login">Panchayat Login</Link>
-                </li>
-                <li>
-                  <a href="#support">Citizen Support</a>
-                </li>
-              </ul>
-            </div>
-
-            <div className="footer__links-group">
-              <h4 className="footer__group-title">Legal</h4>
-              <ul className="footer__links">
-                <li>
-                  <a href="#privacy">Privacy Policy</a>
-                </li>
-                <li>
-                  <a href="#terms">Terms of Service</a>
-                </li>
-                <li>
-                  <a href="#contact">Contact</a>
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="footer__divider" />
-
-          <div className="footer__bottom">
-            <p className="footer__copy">© 2025 GramSetu. Made with 🌿 for every citizen of India.</p>
-            <div className="footer__bottom-badges">
-              <span className="footer__bottom-badge">🛡 Secure</span>
-              <span className="footer__bottom-badge">📱 Mobile Friendly</span>
-              <span className="footer__bottom-badge">🇮🇳 Made in India</span>
-            </div>
-          </div>
-        </div>
-      </footer>
-
+      <Footer />
       <LanguageModal />
     </div>
   );
 }
-

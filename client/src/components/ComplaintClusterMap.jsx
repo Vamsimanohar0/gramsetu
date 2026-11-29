@@ -8,18 +8,18 @@ const DEFAULT_ZOOM = 9;
 function getStatusColor(status) {
   switch ((status || '').toLowerCase()) {
     case 'submitted':
-      return '#f9b84a';
+      return '#D97706';
     case 'verified':
     case 'assigned':
-      return '#38bdf8';
+      return '#1C5D8A';
     case 'in progress':
-      return '#a855f7';
+      return '#4F46E5';
     case 'resolved':
-      return '#4ade80';
+      return '#174B38';
     case 'rejected':
-      return '#ff6b6b';
+      return '#B91C1C';
     default:
-      return '#7DFF6A';
+      return '#28634B';
   }
 }
 
@@ -93,7 +93,7 @@ export default function ComplaintClusterMap({
       const color = getStatusColor(item.status);
       const icon = L.divIcon({
         className: 'gramsetu-marker-dot',
-        html: `<div style="width:16px;height:16px;border-radius:50%;background:${color};border:2px solid #060d08;box-shadow:0 0 8px ${color};"></div>`,
+        html: `<div style="width:16px;height:16px;border-radius:50%;background:${color};border:2.5px solid #FFFFFF;box-shadow:0 2px 8px rgba(23,35,29,0.4);"></div>`,
         iconSize: [16, 16],
         iconAnchor: [8, 8],
       });
@@ -101,21 +101,21 @@ export default function ComplaintClusterMap({
       const marker = L.marker([latNum, lngNum], { icon });
       const popupHtml = isAdmin
         ? `
-          <div style="min-width:190px;color:#0f172a;font-family:Inter,sans-serif;">
-            <strong>${escapeHtml(item.complaint_id)}</strong><br/>
+          <div style="min-width:190px;color:#17231D;font-family:Inter,sans-serif;line-height:1.45;">
+            <strong style="color:#174B38;">${escapeHtml(item.complaint_id)}</strong><br/>
             <span>${escapeHtml(item.title)}</span><br/>
-            <small>Village: ${escapeHtml(item.village)} | Status: <b>${escapeHtml(item.status)}</b></small><br/>
-            <small>Category: ${escapeHtml(item.category)} | Votes: ${Number(item.vote_count || 0)}</small><br/>
-            <small>Pin: ${escapeHtml(item.location_source || 'pinned')}</small>
+            <small style="color:#68746C;">Village: ${escapeHtml(item.village)} | Status: <b style="color:#17231D;">${escapeHtml(item.status)}</b></small><br/>
+            <small style="color:#68746C;">Category: ${escapeHtml(item.category)} | Votes: ${Number(item.vote_count || 0)}</small><br/>
+            <small style="color:#68746C;">Pin: ${escapeHtml(item.location_source || 'pinned')}</small>
           </div>
         `
         : `
-          <div style="min-width:190px;color:#0f172a;font-family:Inter,sans-serif;">
-            <strong>${escapeHtml(item.complaint_id)}</strong><br/>
+          <div style="min-width:190px;color:#17231D;font-family:Inter,sans-serif;line-height:1.45;">
+            <strong style="color:#174B38;">${escapeHtml(item.complaint_id)}</strong><br/>
             <span>${escapeHtml(item.title)}</span><br/>
-            <small>Village: ${escapeHtml(item.village)} | Status: <b>${escapeHtml(item.status)}</b></small><br/>
-            <small>Category: ${escapeHtml(item.category)} | Support votes: ${Number(item.vote_count || 0)}</small><br/>
-            <em style="color:#475569;">Approximate area shown for citizen privacy</em>
+            <small style="color:#68746C;">Village: ${escapeHtml(item.village)} | Status: <b style="color:#17231D;">${escapeHtml(item.status)}</b></small><br/>
+            <small style="color:#68746C;">Category: ${escapeHtml(item.category)} | Support votes: ${Number(item.vote_count || 0)}</small><br/>
+            <em style="color:#28634B;font-size:11px;">Approximate area shown for citizen privacy</em>
           </div>
         `;
 
@@ -137,4 +137,3 @@ export default function ComplaintClusterMap({
 
   return <div ref={containerRef} className="gs-map-viewport" />;
 }
-

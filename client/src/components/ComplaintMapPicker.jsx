@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { Crosshair, Loader2, MapPin, X } from 'lucide-react';
 
 const DEFAULT_CENTER = [16.5062, 80.648]; // Andhra Pradesh region default center
 const DEFAULT_ZOOM = 9;
@@ -9,7 +10,7 @@ const PIN_ZOOM = 15;
 function createPinIcon() {
   return L.divIcon({
     className: 'gramsetu-map-pin',
-    html: '<div style="width:22px;height:22px;border-radius:50%;background:#4ade80;border:3px solid #060d08;box-shadow:0 0 12px rgba(74,222,128,0.85);"></div>',
+    html: '<div style="width:22px;height:22px;border-radius:50%;background:#174B38;border:3px solid #E99A42;box-shadow:0 2px 10px rgba(23,75,56,0.45);"></div>',
     iconSize: [22, 22],
     iconAnchor: [11, 11],
   });
@@ -152,29 +153,34 @@ export default function ComplaintMapPicker({
           onClick={handleUseGps}
           disabled={locating}
         >
-          <i className={locating ? 'fas fa-spinner fa-spin' : 'fas fa-crosshairs'} />{' '}
-          {locating ? 'Getting GPS...' : 'Use Current GPS'}
+          {locating ? <Loader2 size={15} className="gs-spin" /> : <Crosshair size={15} />}
+          <span>{locating ? 'Getting GPS...' : 'Use Current GPS'}</span>
         </button>
         <button
           type="button"
           className="location-btn secondary"
           onClick={() => setMapOpen((prev) => !prev)}
         >
-          <i className="fas fa-map-pin" /> {mapOpen ? 'Hide Map Picker' : 'Pin on Map'}
+          <MapPin size={15} />
+          <span>{mapOpen ? 'Hide Map Picker' : 'Pin on Map'}</span>
         </button>
         {hasCoords && (
           <button type="button" className="location-btn danger" onClick={handleClear}>
-            <i className="fas fa-times" /> Clear Location
+            <X size={15} />
+            <span>Clear Location</span>
           </button>
         )}
       </div>
 
       {hasCoords && (
         <div className="location-coords-pill">
-          <i className="fas fa-map-marker-alt" /> Selected ({locationSource === 'gps' ? 'GPS' : 'Manual Pin'}):{' '}
-          <strong>
-            {Number(parsedLat).toFixed(5)}, {Number(parsedLng).toFixed(5)}
-          </strong>
+          <MapPin size={14} />
+          <span>
+            Selected ({locationSource === 'gps' ? 'GPS' : 'Manual Pin'}):{' '}
+            <strong>
+              {Number(parsedLat).toFixed(5)}, {Number(parsedLng).toFixed(5)}
+            </strong>
+          </span>
         </div>
       )}
 
@@ -190,11 +196,10 @@ export default function ComplaintMapPicker({
         <div className="location-map-shell">
           <div ref={mapContainerRef} className="location-map-canvas" />
           <small className="location-privacy-note">
-            Click anywhere on the map or drag the green pin to set the issue spot. Public maps show only an approximate area (~400m) for your privacy; exact coordinates stay restricted to Panchayat officials.
+            Click anywhere on the map or drag the pin to set the issue spot. Public maps show only an approximate area (~400m) for your privacy; exact coordinates stay restricted to Panchayat officials.
           </small>
         </div>
       )}
     </div>
   );
 }
-

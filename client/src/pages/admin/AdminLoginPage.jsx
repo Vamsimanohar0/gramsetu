@@ -1,5 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
+import {
+  AlertCircle,
+  Eye,
+  EyeOff,
+  Landmark,
+  Loader2,
+  Lock,
+  LogIn,
+  User,
+} from 'lucide-react';
 import Navbar from '../../components/Navbar';
 import { useAuth } from '../../context/AuthContext';
 import '../../styles/admin-login.css';
@@ -49,18 +59,20 @@ export default function AdminLoginPage() {
       <div className="login-container">
         <div className="login-card">
           <div className="login-header">
+            <div className="login-emblem" aria-hidden="true">
+              <Landmark size={26} />
+            </div>
             <div className="login-logo">
-              <i className="fas fa-landmark" />
               <h1>
                 Gram<span>Setu</span>
               </h1>
             </div>
-            <p className="login-subtitle">Panchayath Admin Portal</p>
+            <p className="login-subtitle">Panchayath Official Portal Login</p>
           </div>
 
           {error && (
-            <div className="error-message">
-              <i className="fas fa-exclamation-circle" />
+            <div className="error-message" role="alert">
+              <AlertCircle size={17} style={{ flexShrink: 0 }} />
               <span>{error}</span>
             </div>
           )}
@@ -68,10 +80,12 @@ export default function AdminLoginPage() {
           <form onSubmit={handleSubmit}>
             <div className="form-group">
               <label htmlFor="username">
-                <i className="fas fa-user" /> Username
+                <User size={15} /> Username
               </label>
               <div className="input-group">
-                <i className="fas fa-user" />
+                <span className="input-leading-icon">
+                  <User size={16} />
+                </span>
                 <input
                   type="text"
                   id="username"
@@ -86,10 +100,12 @@ export default function AdminLoginPage() {
 
             <div className="form-group">
               <label htmlFor="password">
-                <i className="fas fa-lock" /> Password
+                <Lock size={15} /> Password
               </label>
               <div className="input-group">
-                <i className="fas fa-lock" />
+                <span className="input-leading-icon">
+                  <Lock size={16} />
+                </span>
                 <input
                   type={showPassword ? 'text' : 'password'}
                   id="password"
@@ -99,33 +115,25 @@ export default function AdminLoginPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   required
                 />
-                <i
-                  className={`fas ${showPassword ? 'fa-eye-slash' : 'fa-eye'} toggle-password`}
+                <button
+                  type="button"
                   id="togglePassword"
+                  className="toggle-password"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
                   onClick={() => setShowPassword((prev) => !prev)}
-                />
+                >
+                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                </button>
               </div>
             </div>
 
             <button type="submit" className="login-btn" disabled={submitting}>
-              <i className={submitting ? 'fas fa-spinner fa-spin' : 'fas fa-sign-in-alt'} />
+              {submitting ? <Loader2 size={17} className="gs-spin" /> : <LogIn size={17} />}
               <span>{submitting ? 'Logging in...' : 'Login to Dashboard'}</span>
             </button>
           </form>
-
-          {/* {import.meta.env.DEV && (
-            <div className="demo-credentials">
-              <i className="fas fa-info-circle" style={{ color: '#7DFF6A' }} /> Demo Credentials:
-              <div className="creds">
-                <span>kondapalli / admin</span>
-                <span>guntur / admin</span>
-                <span>narasaraopet / admin</span>
-              </div>
-            </div>
-          )} */}
         </div>
       </div>
     </div>
   );
 }
-

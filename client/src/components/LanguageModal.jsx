@@ -1,3 +1,4 @@
+import { Globe, ChevronRight } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 export default function LanguageModal() {
@@ -8,21 +9,26 @@ export default function LanguageModal() {
   }
 
   return (
-    <div className="language-modal" id="languageModal">
+    <div className="language-modal" id="languageModal" role="dialog" aria-modal="true" aria-labelledby="langModalTitle">
       <div className="language-card">
-        <h2>🌐 Welcome to GramSetu</h2>
-        <p>Select your preferred language</p>
+        <div className="language-modal-icon" aria-hidden="true">
+          <Globe size={26} />
+        </div>
+        <h2 id="langModalTitle">Welcome to GramSetu</h2>
+        <p>Select your preferred portal language to continue.</p>
         <button type="button" className="lang-btn" onClick={() => setLanguage('en')}>
-          🇬🇧 English
+          <span>English (EN)</span>
+          <ChevronRight size={17} />
         </button>
         <button type="button" className="lang-btn" onClick={() => setLanguage('te')}>
-          🇮🇳 తెలుగు
+          <span>తెలుగు (Telugu)</span>
+          <ChevronRight size={17} />
         </button>
         <button type="button" className="lang-btn" onClick={() => setLanguage('hi')}>
-          🇮🇳 हिन्दी
+          <span>हिन्दी (Hindi)</span>
+          <ChevronRight size={17} />
         </button>
       </div>
     </div>
   );
 }
-

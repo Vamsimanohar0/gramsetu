@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowRight, Info, MapPin, ThumbsUp } from 'lucide-react';
 import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
 import ComplaintClusterMap from '../components/ComplaintClusterMap';
 import { apiRequest } from '../services/api';
 import { isVoteEligibleStatus } from '../utils/statusProgress';
@@ -79,20 +81,16 @@ export default function PublicMapPage() {
     <div className="page-track page-map">
       <Navbar />
 
-      <div className="wave-bg">
-        <div className="wave" />
-        <div className="wave" />
-        <div className="wave" />
-      </div>
-
-      <div className="app">
-        <section style={{ textAlign: 'center', padding: '1rem 0 0.8rem', marginTop: '100px' }}>
-          <div className="badge" style={{ margin: '0 auto 1rem', width: 'fit-content' }}>
-            <i className="fas fa-map-marked-alt" style={{ color: '#7DFF6A' }} /> Public Complaint Map
+      <main className="app">
+        <section className="track-hero">
+          <div className="badge">
+            <MapPin size={14} />
+            <span>Public Complaint Map</span>
           </div>
           <h1>Village Issues Map</h1>
-          <p className="subhead" style={{ marginLeft: 'auto', marginRight: 'auto' }}>
-            Explore reported issues across villages. Public markers show only privacy-safe approximate locations.
+          <p className="subhead">
+            Explore reported issues across villages. Public markers show only privacy-safe
+            approximate locations.
           </p>
         </section>
 
@@ -153,7 +151,8 @@ export default function PublicMapPage() {
           {error && <div className="feedback-notice error">{error}</div>}
           {tileError && (
             <div className="feedback-notice info">
-              Map tiles could not load right now. Matching complaints remain listed below.
+              <Info size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
+              <span>Map tiles could not load right now. Matching complaints remain listed below.</span>
             </div>
           )}
 
@@ -166,54 +165,68 @@ export default function PublicMapPage() {
           <div className="community-vote-box">
             <div className="vote-meta-row">
               <div>
-                <strong style={{ color: '#e9fff2' }}>Community Support Voting</strong>
-                <p style={{ color: '#a8bbd8', fontSize: '0.86rem', marginTop: '4px' }}>
-                  Citizens can support active public complaints below (one vote per complaint per browser, no account or login required).
+                <h3 className="card-title-row" style={{ marginBottom: '4px' }}>
+                  <ThumbsUp size={17} />
+                  <span>Community Support Voting</span>
+                </h3>
+                <p style={{ color: 'var(--gs-text-secondary)', fontSize: '0.86rem' }}>
+                  Citizens can support active public complaints below (one vote per complaint per
+                  browser, no account or login required).
                 </p>
               </div>
               <span className="vote-count-pill">
-                <i className="fas fa-thumbs-up" /> Open Community Voting
+                <ThumbsUp size={14} />
+                <span>Open Community Voting</span>
               </span>
             </div>
             {voteFeedback.text && (
-              <div className={`feedback-notice ${voteFeedback.type}`} style={{ marginTop: '8px' }}>
+              <div className={`feedback-notice ${voteFeedback.type}`}>
                 {voteFeedback.text}
               </div>
             )}
           </div>
 
-          <div style={{ marginTop: '20px' }}>
-            <h3 style={{ marginBottom: '10px', color: '#e9fff2' }}>
-              Public Complaints List ({mapData.complaints.length})
-            </h3>
+          <div style={{ marginTop: '24px' }}>
+            <h2 className="card-title-row">
+              <MapPin size={18} />
+              <span>Public Complaints List ({mapData.complaints.length})</span>
+            </h2>
             {loading ? (
-              <p style={{ color: '#a8bbd8' }}>Loading complaints...</p>
+              <p className="text-muted">Loading complaints...</p>
             ) : mapData.complaints.length === 0 ? (
-              <p style={{ color: '#a8bbd8' }}>No complaints match the selected filters.</p>
+              <p className="text-muted">No complaints match the selected filters.</p>
             ) : (
               <div className="gs-complaint-cards">
                 {mapData.complaints.map((item) => {
                   const eligible = isVoteEligibleStatus(item.status);
                   const isBusy = votingId === item.complaint_id;
+                  const statusClass = (item.status || '').toLowerCase().replace(/\s+/g, '-');
                   return (
                     <div key={item.complaint_id} className="gs-complaint-card">
                       <div className="gs-complaint-card-top">
-                        <strong style={{ color: '#7DFF6A' }}>{item.complaint_id}</strong>
-                        <span className="badge">{item.status}</span>
+                        <strong style={{ color: 'var(--gs-green-primary)' }}>
+                          {item.complaint_id}
+                        </strong>
+                        <span className={`gs-status-pill ${statusClass}`}>{item.status}</span>
                       </div>
                       <h4>{item.title}</h4>
                       <p>
-                        {item.village} · {item.category}
+                        {item.village} &middot; {item.category}
                       </p>
                       <p>
-                        {item.has_location ? 'Approx. map pin available' : 'Submitted without map pin'} · Votes:{' '}
-                        <strong>{item.vote_count}</strong>
+                        {item.has_location ? 'Approx. map pin available' : 'Submitted without map pin'}{' '}
+                        &middot; Votes: <strong>{item.vote_count}</strong>
                       </p>
-                      <div className="vote-meta-row" style={{ marginTop: '4px' }}>
+                      <div className="vote-meta-row" style={{ marginTop: '6px' }}>
                         <button
                           type="button"
                           className="btn btn-secondary"
-                          style={{ padding: '0.4rem 0.9rem', fontSize: '0.82rem', opacity: eligible ? 1 : 0.55 }}
+                          style={{
+                            minHeight: '36px',
+                            padding: '6px 12px',
+                            fontSize: '0.82rem',
+                            opacity: eligible ? 1 : 0.55,
+                          }}
                           disabled={!eligible || isBusy}
                           title={
                             eligible
@@ -258,18 +271,29 @@ export default function PublicMapPage() {
                             }
                           }}
                         >
-                          <i className="fas fa-thumbs-up" />{' '}
-                          {isBusy
-                            ? 'Saving...'
-                            : item.user_voted
-                              ? `Supported (${item.vote_count})`
-                              : `Support (${item.vote_count})`}
+                          <ThumbsUp size={14} />
+                          <span>
+                            {isBusy
+                              ? 'Saving...'
+                              : item.user_voted
+                                ? `Supported (${item.vote_count})`
+                                : `Support (${item.vote_count})`}
+                          </span>
                         </button>
                         <Link
                           to={`/track?id=${encodeURIComponent(item.complaint_id)}`}
-                          style={{ color: '#7DFF6A', fontSize: '0.84rem' }}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '5px',
+                            color: 'var(--gs-green-primary)',
+                            fontSize: '0.85rem',
+                            fontWeight: 600,
+                            textDecoration: 'none',
+                          }}
                         >
-                          Track Status →
+                          <span>Track Status</span>
+                          <ArrowRight size={14} />
                         </Link>
                       </div>
                     </div>
@@ -279,8 +303,9 @@ export default function PublicMapPage() {
             )}
           </div>
         </section>
-      </div>
+      </main>
+
+      <Footer />
     </div>
   );
 }
-
