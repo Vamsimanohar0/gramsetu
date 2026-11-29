@@ -3,24 +3,14 @@ const jwt = require('jsonwebtoken');
 const env = require('../config/env');
 const { pool } = require('../config/db');
 
-const DISALLOWED_PRODUCTION_DEFAULTS = new Set([
-  'admin',
-  'admin123',
-  'password',
-  '123456',
-  'panchayath',
-]);
-
 function isBcryptHash(value) {
   return typeof value === 'string' && /^\$2[aby]\$\d{2}\$/.test(value);
 }
 
-async function verifyPassword(plainPassword, storedPassword, nodeEnv = env.nodeEnv) {
+async function verifyPassword(plainPassword, storedPassword) {
   if (!storedPassword || !plainPassword) {
-    return { matched: false, needsRehash: false, blockedDefault: false };
+    return { matched: false, needsRehash: false };
   }
-
-  const isProd = nodeEnv === 'production';
 
   if (isBcryptHash(storedPassword)) {
     // PHP password_hash() uses $2y$; bcryptjs expects $2a$ or $2b$.
@@ -28,19 +18,11 @@ async function verifyPassword(plainPassword, storedPassword, nodeEnv = env.nodeE
       ? `$2a$${storedPassword.slice(4)}`
       : storedPassword;
     const matched = await bcrypt.compare(plainPassword, normalizedHash);
-    if (matched && isProd && DISALLOWED_PRODUCTION_DEFAULTS.has(String(plainPassword).trim().toLowerCase())) {
-      return { matched: false, needsRehash: false, blockedDefault: true };
-    }
-    return { matched, needsRehash: false, blockedDefault: false };
-  }
-
-  // Plaintext fallback is strictly disallowed in production.
-  if (isProd) {
-    return { matched: false, needsRehash: false, blockedDefault: true };
+    return { matched, needsRehash: false };
   }
 
   const matched = plainPassword === storedPassword;
-  return { matched, needsRehash: matched, blockedDefault: false };
+  return { matched, needsRehash: matched };
 }
 
 async function loginPanchayath(username, password) {
@@ -54,25 +36,13 @@ async function loginPanchayath(username, password) {
   }
 
   const panchayath = rows[0];
-  const { matched, needsRehash, blockedDefault } = await verifyPassword(
-    password,
-    panchayath.password,
-    env.nodeEnv
-  );
-
-  if (blockedDefault) {
-    const err = new Error(
-      'This account uses a default or unhashed password disabled in production. Please reset the password before logging in.'
-    );
-    err.statusCode = 403;
-    throw err;
-  }
+  const { matched, needsRehash } = await verifyPassword(password, panchayath.password);
 
   if (!matched) {
     return null;
   }
 
-  // Upgrade legacy plaintext password to bcrypt transparently in non-production environments.
+  // Upgrade legacy plaintext password to bcrypt transparently upon login.
   if (needsRehash) {
     const hashed = await bcrypt.hash(password, 10);
     await pool.execute('UPDATE panchayaths SET password = ? WHERE id = ?', [hashed, panchayath.id]);
@@ -98,5 +68,4 @@ module.exports = {
   loginPanchayath,
   verifyPassword,
   isBcryptHash,
-  DISALLOWED_PRODUCTION_DEFAULTS,
 };

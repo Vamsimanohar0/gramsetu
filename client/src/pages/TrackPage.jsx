@@ -5,11 +5,13 @@ import {
   Check,
   CheckCircle2,
   Circle,
+  CircleHelp,
   Clock,
   Edit3,
   FileText,
   Hash,
   Images,
+  Landmark,
   Loader2,
   Mic,
   Phone,
@@ -17,6 +19,7 @@ import {
   RotateCcw,
   Search,
   Send,
+  ShieldCheck,
   Star,
   ThumbsUp,
 } from 'lucide-react';
@@ -394,151 +397,205 @@ export default function TrackPage() {
       <Navbar />
 
       <main className="app">
-        <section className="track-hero">
-          <div className="badge">
-            <Search size={14} />
-            <span>Track Complaint</span>
-          </div>
-          <h1>Track Your Complaint Status</h1>
-          <p className="subhead">
-            Enter your Complaint ID and mobile number to view current progress and official updates
-            from your Panchayat.
-          </p>
-        </section>
+        {/* SPLIT-SCREEN TRACK & LOOKUP CONTAINER */}
+        <section className="track-split-frame">
+          <aside className="track-side-panel" aria-label="Complaint tracking guide">
+            <div className="track-side-decor" aria-hidden="true" />
+            <div className="track-side-inner">
+              <div className="track-side-brand">
+                <span className="track-side-mark">
+                  <Landmark size={20} />
+                </span>
+                <span>GramSetu Citizen Portal</span>
+              </div>
 
-        <div className="tracking-wrapper">
-          <div className="glass tracking-card">
-            <h2 className="card-title-row">
-              <FileText size={19} />
-              <span>Find Your Complaint</span>
-            </h2>
-            <div className="form-group">
-              <label htmlFor="complaintId">
-                <Hash size={14} /> Complaint ID
-              </label>
-              <div className="input-icon">
-                <FileText size={16} />
-                <input
-                  ref={complaintInputRef}
-                  type="text"
-                  id="complaintId"
-                  placeholder="GS-2026-001245"
-                  value={complaintId}
-                  onChange={(e) => setComplaintId(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') mobileInputRef.current?.focus();
-                  }}
-                />
+              <div className="track-side-pill">
+                <ShieldCheck size={14} />
+                <span>Live Citizen Status Lookup</span>
+              </div>
+
+              <h1 className="track-side-title">
+                Track Your
+                <br />
+                Complaint
+              </h1>
+              <p className="track-side-desc">
+                Check real-time Panchayat review stages, recover lost Complaint IDs using your
+                mobile number, or share resolution feedback.
+              </p>
+
+              <div className="track-side-tiles">
+                <div className="track-side-tile active">
+                  <span className="track-tile-num">1</span>
+                  <strong>Status &amp; Timeline</strong>
+                </div>
+                <div className="track-side-tile">
+                  <span className="track-tile-num">2</span>
+                  <strong>Find Lost ID</strong>
+                </div>
+                <div className="track-side-tile">
+                  <span className="track-tile-num">3</span>
+                  <strong>Votes &amp; Feedback</strong>
+                </div>
               </div>
             </div>
-            <div className="form-group">
-              <label htmlFor="mobile">
-                <Phone size={14} /> Mobile Number
-              </label>
-              <div className="input-icon">
-                <Phone size={16} />
-                <input
-                  ref={mobileInputRef}
-                  type="tel"
-                  id="mobile"
-                  placeholder="9876543210"
-                  value={mobile}
-                  onChange={(e) => setMobile(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') handleTrack();
-                  }}
-                />
-              </div>
-            </div>
-            <div className="btn-group">
-              <button type="button" className="btn btn-primary" id="trackBtn" onClick={handleTrack}>
-                <Search size={16} />
-                <span>Track Complaint</span>
-              </button>
-              <button
-                type="button"
-                className="btn btn-secondary"
-                id="clearBtn"
-                onClick={handleClear}
-              >
-                <RotateCcw size={16} />
-                <span>Clear</span>
-              </button>
-            </div>
-          </div>
+          </aside>
 
-          <div className="glass search-card">
-            <h2 className="card-title-row">
-              <Search size={19} />
-              <span>Find Your Complaint ID</span>
-            </h2>
-            <p className="text-muted">
-              Enter your registered mobile number to view all complaint IDs.
-            </p>
-            <div className="form-group">
-              <label htmlFor="searchMobile">Mobile Number</label>
-              <div className="input-icon">
-                <Phone size={16} />
-                <input
-                  type="text"
-                  id="searchMobile"
-                  placeholder="Enter Mobile Number"
-                  value={searchMobile}
-                  onChange={(e) => setSearchMobile(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') handleLookupByMobile();
-                  }}
-                />
-              </div>
+          <div className="track-form-panel">
+            <div className="track-panel-head">
+              <h2>Search &amp; Track Progress</h2>
+              <p>Use your Complaint ID to inspect progress, or retrieve IDs by mobile number.</p>
             </div>
-            <button
-              type="button"
-              className="btn btn-primary"
-              id="searchComplaintBtn"
-              onClick={handleLookupByMobile}
-              disabled={lookupLoading}
-            >
-              {lookupLoading ? <Loader2 size={16} className="gs-spin" /> : <Search size={16} />}
-              <span>{lookupLoading ? 'Searching...' : 'Search Complaint IDs'}</span>
-            </button>
 
-            <div id="complaintList" className="mt-1">
-              {lookupError && (
-                <div className="feedback-notice error">{lookupError}</div>
-              )}
-              {!lookupError && lookupResults !== null && lookupResults.length === 0 && (
-                <p className="text-muted" style={{ marginTop: '10px', marginBottom: 0 }}>
-                  No complaints found.
-                </p>
-              )}
-              {lookupResults !== null &&
-                lookupResults.map((c) => (
-                  <div
-                    key={c.complaint_id}
-                    className="complaint-card"
-                    onClick={() => {
-                      setComplaintId(c.complaint_id);
-                      setMobile(searchMobile.trim());
-                    }}
+            <div className="tracking-wrapper">
+              <section className="track-subcard tracking-card">
+                <div className="track-card-head">
+                  <span className="track-card-icon">
+                    <FileText size={18} />
+                  </span>
+                  <div>
+                    <h3>Find Your Complaint</h3>
+                    <p className="track-card-sub">View status timeline &amp; official remarks</p>
+                  </div>
+                </div>
+
+                <div className="track-fields-grid">
+                  <div className="form-group">
+                    <label htmlFor="complaintId">
+                      <Hash size={14} /> Complaint ID
+                    </label>
+                    <div className="input-icon">
+                      <FileText size={16} />
+                      <input
+                        ref={complaintInputRef}
+                        type="text"
+                        id="complaintId"
+                        placeholder="GS-2026-001245"
+                        value={complaintId}
+                        onChange={(e) => setComplaintId(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') mobileInputRef.current?.focus();
+                        }}
+                      />
+                    </div>
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="mobile">
+                      <Phone size={14} /> Mobile Number
+                    </label>
+                    <div className="input-icon">
+                      <Phone size={16} />
+                      <input
+                        ref={mobileInputRef}
+                        type="tel"
+                        id="mobile"
+                        placeholder="9876543210"
+                        value={mobile}
+                        onChange={(e) => setMobile(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') handleTrack();
+                        }}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="btn-group">
+                  <button type="button" className="btn btn-primary" id="trackBtn" onClick={handleTrack}>
+                    <Search size={16} />
+                    <span>Track Complaint</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    id="clearBtn"
+                    onClick={handleClear}
                   >
-                    <h4>{c.complaint_id}</h4>
-                    <p>{c.title}</p>
-                    <p>
-                      Status: <strong>{c.status}</strong>
+                    <RotateCcw size={16} />
+                    <span>Clear</span>
+                  </button>
+                </div>
+              </section>
+
+              <section className="track-subcard search-card">
+                <div className="track-card-head">
+                  <span className="track-card-icon">
+                    <Search size={18} />
+                  </span>
+                  <div>
+                    <h3>Find Your Complaint ID</h3>
+                    <p className="track-card-sub">
+                      Enter your registered mobile number to view all complaint IDs.
                     </p>
                   </div>
-                ))}
+                </div>
+
+                <div className="lookup-inline-row">
+                  <div className="form-group" style={{ flex: 1, marginBottom: 0 }}>
+                    <label htmlFor="searchMobile">
+                      <Phone size={14} /> Mobile Number
+                    </label>
+                    <div className="input-icon">
+                      <Phone size={16} />
+                      <input
+                        type="text"
+                        id="searchMobile"
+                        placeholder="Enter 10-digit Mobile Number"
+                        value={searchMobile}
+                        onChange={(e) => setSearchMobile(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') handleLookupByMobile();
+                        }}
+                      />
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-primary lookup-submit-btn"
+                    id="searchComplaintBtn"
+                    onClick={handleLookupByMobile}
+                    disabled={lookupLoading}
+                  >
+                    {lookupLoading ? <Loader2 size={16} className="gs-spin" /> : <Search size={16} />}
+                    <span>{lookupLoading ? 'Searching...' : 'Search IDs'}</span>
+                  </button>
+                </div>
+
+                <div id="complaintList" className="mt-1">
+                  {lookupError && <div className="feedback-notice error">{lookupError}</div>}
+                  {!lookupError && lookupResults !== null && lookupResults.length === 0 && (
+                    <div className="feedback-notice info">No complaints found for this number.</div>
+                  )}
+                  {lookupResults !== null &&
+                    lookupResults.map((c) => (
+                      <div
+                        key={c.complaint_id}
+                        className="complaint-card"
+                        onClick={() => {
+                          setComplaintId(c.complaint_id);
+                          setMobile(searchMobile.trim());
+                        }}
+                      >
+                        <div className="complaint-card-top">
+                          <h4>{c.complaint_id}</h4>
+                          <span className="complaint-card-status">{c.status}</span>
+                        </div>
+                        <p>{c.title}</p>
+                      </div>
+                    ))}
+                </div>
+              </section>
             </div>
           </div>
-        </div>
+        </section>
 
         {/* LOADING STATE */}
         {loading && (
-          <div id="loadingState" className="glass" style={{ textAlign: 'center', marginTop: '20px' }}>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', marginBottom: '6px' }}>
-              <Loader2 size={22} className="gs-spin" color="#174B38" />
-              <h3>Searching Complaint...</h3>
+          <div id="loadingState" className="glass track-state-card">
+            <div className="track-state-icon">
+              <Loader2 size={24} className="gs-spin" />
             </div>
+            <h3>Searching Complaint...</h3>
             <p className="text-muted" style={{ marginBottom: 0 }}>
               Please wait while we retrieve complaint details.
             </p>
@@ -547,7 +604,7 @@ export default function TrackPage() {
 
         {/* NON-404 ERROR STATE */}
         {trackError && !loading && (
-          <section className="glass" id="trackErrorState" style={{ marginTop: '20px' }}>
+          <section className="glass section-margin" id="trackErrorState">
             <div className="feedback-notice error" role="alert" style={{ marginTop: 0 }}>
               <AlertTriangle size={17} style={{ flexShrink: 0, marginTop: '2px' }} />
               <span>{trackError}</span>
@@ -560,17 +617,22 @@ export default function TrackPage() {
           <div id="trackingResults">
             <section className="glass section-margin">
               <div className="track-result-head">
-                <h2 className="card-title-row" style={{ marginBottom: 0 }}>
-                  <FileText size={19} />
-                  <span>Complaint Details</span>
-                </h2>
+                <div className="track-card-head" style={{ marginBottom: 0 }}>
+                  <span className="track-card-icon">
+                    <FileText size={18} />
+                  </span>
+                  <div>
+                    <h2>Complaint Details</h2>
+                    <p className="track-card-sub">{complaint.title || complaint.complaint_id}</p>
+                  </div>
+                </div>
                 <span className={`status-badge ${statusMeta.barClass}`} id="statusBadge">
                   <span>{statusMeta.label}</span>
                 </span>
               </div>
 
               <div className="refresh-meta-bar">
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '7px' }}>
+                <span className="refresh-meta-text">
                   <RefreshCw size={15} className={isRefreshing ? 'gs-spin' : ''} />
                   <span>
                     {lastUpdatedAt
@@ -642,21 +704,23 @@ export default function TrackPage() {
                 </div>
               </div>
 
-              <div className="progress-track">
-                <div
-                  className={`progress-fill ${statusMeta.barClass}`}
-                  id="progressFill"
-                  style={{ width: `${statusMeta.percentage}%` }}
-                />
+              <div className="progress-panel">
+                <div className="progress-track">
+                  <div
+                    className={`progress-fill ${statusMeta.barClass}`}
+                    id="progressFill"
+                    style={{ width: `${statusMeta.percentage}%` }}
+                  />
+                </div>
+                <div className="progress-label">
+                  <span>{statusMeta.leftLabel}</span>
+                  <span id="progressPercentage">{statusMeta.stageLabel}</span>
+                  <span>{statusMeta.rightLabel}</span>
+                </div>
+                {statusMeta.note && <p className="terminal-status-note">{statusMeta.note}</p>}
               </div>
-              <div className="progress-label">
-                <span>{statusMeta.leftLabel}</span>
-                <span id="progressPercentage">{statusMeta.stageLabel}</span>
-                <span>{statusMeta.rightLabel}</span>
-              </div>
-              {statusMeta.note && <p className="terminal-status-note">{statusMeta.note}</p>}
 
-              <div style={{ marginTop: '28px' }}>
+              <div className="track-subsection">
                 <h3 className="card-title-row">
                   <Clock size={18} />
                   <span>Status Timeline</span>
@@ -677,10 +741,9 @@ export default function TrackPage() {
                             <div className="timeline-sub">
                               {item.remarks || ''}
                               {item.updated_at && (
-                                <>
-                                  <br />
+                                <span className="timeline-date">
                                   {new Date(item.updated_at).toLocaleString()}
-                                </>
+                                </span>
                               )}
                             </div>
                           </div>
@@ -691,7 +754,7 @@ export default function TrackPage() {
                 </div>
               </div>
 
-              <div style={{ marginTop: '28px' }} id="evidenceSection">
+              <div className="track-subsection" id="evidenceSection">
                 <h3 className="card-title-row">
                   <Images size={18} />
                   <span>Uploaded Evidence</span>
@@ -729,7 +792,7 @@ export default function TrackPage() {
                       <ThumbsUp size={17} />
                       <span>Community Support Votes</span>
                     </h3>
-                    <small style={{ color: 'var(--gs-text-secondary)' }}>
+                    <small className="vote-helper-text">
                       {canVote
                         ? 'Citizens can support active complaints (one vote per browser, no account or login needed).'
                         : 'Voting is closed because this complaint is no longer in an active stage.'}
@@ -740,13 +803,7 @@ export default function TrackPage() {
                     <button
                       type="button"
                       id="trackVoteBtn"
-                      className="btn btn-secondary"
-                      style={{
-                        minHeight: '34px',
-                        padding: '4px 12px',
-                        fontSize: '0.8rem',
-                        opacity: canVote ? 1 : 0.55,
-                      }}
+                      className="btn btn-secondary vote-action-btn"
                       disabled={!canVote || voteSubmitting}
                       onClick={handleVoteToggle}
                     >
@@ -759,13 +816,11 @@ export default function TrackPage() {
                   </div>
                 </div>
                 {voteNotice.text && (
-                  <div className={`feedback-notice ${voteNotice.type}`}>
-                    {voteNotice.text}
-                  </div>
+                  <div className={`feedback-notice ${voteNotice.type}`}>{voteNotice.text}</div>
                 )}
               </div>
 
-              <div style={{ marginTop: '28px' }}>
+              <div className="track-subsection">
                 <h3 className="card-title-row">
                   <Star size={18} />
                   <span>Citizen Feedback &amp; Reopening</span>
@@ -773,7 +828,7 @@ export default function TrackPage() {
 
                 {tracked?.feedback && !feedbackEditing ? (
                   <div className="feedback-summary-box">
-                    <p style={{ marginBottom: '6px' }}>
+                    <p className="feedback-summary-head">
                       <strong>Your Rating:</strong> {tracked.feedback.rating} / 5 Stars &middot;{' '}
                       <strong>Outcome:</strong>{' '}
                       {tracked.feedback.resolution_confirmed
@@ -781,15 +836,14 @@ export default function TrackPage() {
                         : 'Reopened (Issue Not Resolved)'}
                     </p>
                     {tracked.feedback.comment && (
-                      <p style={{ color: 'var(--gs-text-secondary)', marginBottom: '10px' }}>
+                      <p className="feedback-summary-comment">
                         &ldquo;{tracked.feedback.comment}&rdquo;
                       </p>
                     )}
                     {complaint.status === 'Resolved' && (
                       <button
                         type="button"
-                        className="btn btn-secondary"
-                        style={{ minHeight: '38px', padding: '6px 14px', fontSize: '0.85rem' }}
+                        className="btn btn-secondary feedback-edit-btn"
                         onClick={() => setFeedbackEditing(true)}
                       >
                         <Edit3 size={15} />
@@ -901,13 +955,13 @@ export default function TrackPage() {
 
         {/* NOT FOUND STATE */}
         {notFound && !loading && (
-          <section className="glass" id="notFoundState" style={{ marginTop: '20px' }}>
+          <section className="glass section-margin" id="notFoundState">
             <div className="not-found">
               <div className="not-found-icon" aria-hidden="true">
                 <Search size={26} />
               </div>
               <h3>Complaint Not Found</h3>
-              <p className="text-muted" style={{ maxWidth: '340px', margin: '6px auto 16px' }}>
+              <p className="text-muted not-found-copy">
                 Please check your Complaint ID and mobile number and try again.
               </p>
               <button
@@ -928,39 +982,47 @@ export default function TrackPage() {
 
         {/* FAQ SECTION */}
         <section className="glass section-margin">
-          <h2 className="card-title-row">
-            <FileText size={19} />
-            <span>Frequently Asked Questions</span>
-          </h2>
-          <div className="faq-item">
-            <strong>How do I find my Complaint ID?</strong>
-            <p>
-              Your Complaint ID (starting with &apos;GS-&apos;) is shown on-screen immediately after
-              submitting a complaint. You can also use &quot;Find Your Complaint ID&quot; above
-              with your registered mobile number.
-            </p>
+          <div className="track-card-head">
+            <span className="track-card-icon">
+              <CircleHelp size={18} />
+            </span>
+            <div>
+              <h2>Frequently Asked Questions</h2>
+              <p className="track-card-sub">Quick answers for complaint tracking &amp; lookup</p>
+            </div>
           </div>
-          <div className="faq-item">
-            <strong>How are complaint statuses updated?</strong>
-            <p>
-              Panchayat officials update your complaint status as they review and act on it. While
-              this tracking page stays open, it automatically checks for new updates.
-            </p>
-          </div>
-          <div className="faq-item">
-            <strong>Can I edit my complaint or submit feedback?</strong>
-            <p>
-              Submitted complaint details cannot be edited directly. Once a complaint is marked
-              Resolved, you can rate the resolution, leave feedback, or reopen it here if the issue
-              is not fixed.
-            </p>
-          </div>
-          <div className="faq-item">
-            <strong>Need help from your Panchayat?</strong>
-            <p>
-              Please check your status history above or contact your local Gram Panchayat office
-              directly with your Complaint ID.
-            </p>
+
+          <div className="track-faq-grid">
+            <div className="faq-item">
+              <strong>How do I find my Complaint ID?</strong>
+              <p>
+                Your Complaint ID (starting with &apos;GS-&apos;) is shown on-screen immediately
+                after submitting a complaint. You can also use &quot;Find Your Complaint ID&quot;
+                above with your registered mobile number.
+              </p>
+            </div>
+            <div className="faq-item">
+              <strong>How are complaint statuses updated?</strong>
+              <p>
+                Panchayat officials update your complaint status as they review and act on it. While
+                this tracking page stays open, it automatically checks for new updates.
+              </p>
+            </div>
+            <div className="faq-item">
+              <strong>Can I edit my complaint or submit feedback?</strong>
+              <p>
+                Submitted complaint details cannot be edited directly. Once a complaint is marked
+                Resolved, you can rate the resolution, leave feedback, or reopen it here if the
+                issue is not fixed.
+              </p>
+            </div>
+            <div className="faq-item">
+              <strong>Need help from your Panchayat?</strong>
+              <p>
+                Please check your status history above or contact your local Gram Panchayat office
+                directly with your Complaint ID.
+              </p>
+            </div>
           </div>
         </section>
       </main>

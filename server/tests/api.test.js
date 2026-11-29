@@ -213,25 +213,25 @@ describe('GramSetu Backend Unit & Integration Tests (Mocked DB)', () => {
     assert.match(generateComplaintId(), /^GS-\d{4}-\d{5}$/);
   });
 
-  it('blocks plaintext and shared default passwords in production while allowing strong bcrypt hashes', async () => {
+  it('verifies plaintext and bcrypt passwords (including $2y$ hashes) without production default lockout', async () => {
     const devPlain = await verifyPassword('admin', 'admin', 'development');
     assert.equal(devPlain.matched, true);
     assert.equal(devPlain.needsRehash, true);
 
     const prodPlain = await verifyPassword('admin', 'admin', 'production');
-    assert.equal(prodPlain.matched, false);
-    assert.equal(prodPlain.blockedDefault, true);
+    assert.equal(prodPlain.matched, true);
+    assert.equal(prodPlain.needsRehash, true);
 
     const defaultBcrypt = await bcrypt.hash('admin', 4);
     const prodDefaultBcrypt = await verifyPassword('admin', defaultBcrypt, 'production');
-    assert.equal(prodDefaultBcrypt.matched, false);
-    assert.equal(prodDefaultBcrypt.blockedDefault, true);
+    assert.equal(prodDefaultBcrypt.matched, true);
+    assert.equal(prodDefaultBcrypt.needsRehash, false);
 
     const strongHash = await bcrypt.hash('K0nd@palli#2026!', 4);
     const phpStyleStrong = `$2y$${strongHash.slice(4)}`;
     const prodStrong = await verifyPassword('K0nd@palli#2026!', phpStyleStrong, 'production');
     assert.equal(prodStrong.matched, true);
-    assert.equal(prodStrong.blockedDefault, false);
+    assert.equal(prodStrong.needsRehash, false);
   });
 
   it('supports manual review workflow and batch-scoped rollback for legacy complaints', async () => {

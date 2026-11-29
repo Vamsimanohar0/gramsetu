@@ -1,29 +1,33 @@
 /* ==========================================================================
    GramSetu Design System Tokens
-   Pomaii-inspired Civic Governance Palette (Green, Warm Cream, White & Orange)
+   Green Nature-Inspired Civic Governance Palette
    ========================================================================== */
 
 :root {
   /* Core Palette */
   --gs-green-primary: #174B38;
   --gs-green-secondary: #28634B;
-  --gs-green-deep: #103527;
+  --gs-green-deep: #103C2D;
   --gs-sage: #E7EFE6;
   --gs-sage-hover: #DCE8DA;
-  --gs-cream: #F7F7F1;
-  --gs-cream-soft: #F3F6EE;
+  --gs-cream: #F7F8F4;
+  --gs-cream-soft: #F7F8F4;
   --gs-white: #FFFFFF;
-  --gs-card-surface: linear-gradient(165deg, #FFFFFF 0%, #F2F7F0 100%);
+  --gs-card-surface: #FFFFFF;
   --gs-card-sage: linear-gradient(165deg, #F8FBF6 0%, #E7EFE6 100%);
-  --gs-border: #D8E3D6;
-  --gs-border-strong: #C2D2BF;
+  --gs-panel-gradient: linear-gradient(155deg, #174B38 0%, #28634B 52%, #103C2D 100%);
+  --gs-border: #E3E9E3;
+  --gs-border-strong: #CBD6CB;
+  --gs-frame-border: #CED8CD;
+  --gs-input-bg: #F3F5F1;
+  --gs-input-border: #D9E1D8;
 
   /* Typography */
   --gs-text-dark: #17231D;
   --gs-text-secondary: #68746C;
   --gs-text-muted: #7C8780;
 
-  /* Accents & Borders */
+  /* Accents */
   --gs-accent-orange: #E99A42;
   --gs-accent-orange-hover: #D6872E;
   --gs-accent-orange-soft: #FDF3E6;
@@ -55,14 +59,15 @@
 
   /* Elevation & Shape */
   --gs-radius-sm: 10px;
-  --gs-radius-md: 16px;
-  --gs-radius-lg: 22px;
-  --gs-radius-xl: 28px;
+  --gs-radius-md: 14px;
+  --gs-radius-lg: 20px;
+  --gs-radius-xl: 26px;
+  --gs-radius-outer: 28px;
   --gs-radius-pill: 999px;
 
   --gs-shadow-sm: 0 2px 10px rgba(23, 75, 56, 0.04);
-  --gs-shadow-md: 0 10px 28px rgba(23, 75, 56, 0.07);
-  --gs-shadow-lg: 0 20px 44px rgba(23, 75, 56, 0.10);
+  --gs-shadow-md: 0 12px 30px rgba(16, 60, 45, 0.07);
+  --gs-shadow-lg: 0 22px 50px rgba(16, 60, 45, 0.11);
 
   --gs-font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --gs-font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;

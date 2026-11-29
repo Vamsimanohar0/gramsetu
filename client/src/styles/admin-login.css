@@ -1,5 +1,7 @@
 /* ==========================================================================
-   GramSetu Panchayat Admin Login Page
+   GramSetu Split-Screen Panchayat Admin Login Page
+   Matches Reference Design: Flush 4-Corner Rounded Left Green Panel (40%)
+   + Clean White Login Form Panel (60%) Inside Prominent Outer Rounded Frame
    Scoped strictly under .page-admin-login
    ========================================================================== */
 
@@ -11,23 +13,176 @@
   flex-direction: column;
 }
 
-.page-admin-login .login-container {
+.page-admin-login .login-shell-wrap {
   flex: 1;
   display: flex;
   align-items: center;
+  padding: 28px 0 44px;
+}
+
+.page-admin-login .login-split-frame {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0;
+  background-color: var(--gs-white);
+  border: 1.5px solid var(--gs-frame-border);
+  border-radius: var(--gs-radius-outer);
+  box-shadow: var(--gs-shadow-lg);
+  display: grid;
+  grid-template-columns: 40% 60%;
+  min-height: 590px;
+  overflow: hidden;
+}
+
+/* Left Green Visual Panel — Flush Left/Top/Bottom, All 4 Corners Rounded */
+.page-admin-login .login-side-panel {
+  position: relative;
+  background: var(--gs-panel-gradient);
+  color: var(--gs-white);
+  border-radius: var(--gs-radius-outer);
+  padding: 34px 28px 28px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.page-admin-login .login-side-decor {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 82% 16%, rgba(134, 239, 172, 0.22) 0%, transparent 48%),
+    radial-gradient(circle at 18% 82%, rgba(233, 154, 66, 0.16) 0%, transparent 45%),
+    radial-gradient(circle at 50% 48%, rgba(40, 99, 75, 0.35) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.page-admin-login .login-side-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.page-admin-login .login-side-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--gs-font-display);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--gs-white);
+  margin-bottom: auto;
+  padding-bottom: 24px;
+}
+
+.page-admin-login .login-side-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background-color: rgba(255, 255, 255, 0.16);
+  color: var(--gs-accent-orange);
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
-  padding: 40px 16px;
+}
+
+.page-admin-login .login-side-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  padding: 6px 14px;
+  border-radius: var(--gs-radius-pill);
+  background-color: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: var(--gs-white);
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.page-admin-login .login-side-title {
+  font-size: clamp(1.55rem, 2.3vw, 2.05rem);
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--gs-white);
+  margin-bottom: 10px;
+}
+
+.page-admin-login .login-side-desc {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: rgba(231, 239, 230, 0.9);
+  margin-bottom: 24px;
+}
+
+.page-admin-login .login-side-highlights {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.page-admin-login .login-highlight-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 12px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background-color: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(8px);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.page-admin-login .login-highlight-card.active {
+  background-color: var(--gs-white);
+  border-color: var(--gs-white);
+  color: var(--gs-text-dark);
+  box-shadow: 0 12px 24px rgba(10, 32, 24, 0.2);
+}
+
+.page-admin-login .login-highlight-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.2);
+  color: var(--gs-white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.page-admin-login .login-highlight-card.active .login-highlight-icon {
+  background-color: var(--gs-green-primary);
+  color: var(--gs-white);
+}
+
+.page-admin-login .login-highlight-card strong {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.page-admin-login .login-highlight-card small {
+  display: none;
+}
+
+/* Right White Form Panel (60%) */
+.page-admin-login .login-form-panel {
+  background-color: var(--gs-white);
+  padding: 46px 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .page-admin-login .login-card {
   width: 100%;
-  max-width: 440px;
-  background: var(--gs-card-surface);
-  border: 1px solid var(--gs-border-strong);
-  border-top: 4px solid var(--gs-green-primary);
-  border-radius: var(--gs-radius-xl);
-  padding: 36px 32px;
-  box-shadow: var(--gs-shadow-lg);
+  max-width: 430px;
 }
 
 .page-admin-login .login-header {
@@ -35,32 +190,29 @@
   margin-bottom: 26px;
 }
 
-.page-admin-login .login-emblem {
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
+.page-admin-login .login-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: var(--gs-radius-pill);
   background-color: var(--gs-sage);
   color: var(--gs-green-primary);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 14px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 10px;
 }
 
-.page-admin-login .login-logo h1 {
-  font-size: 1.7rem;
+.page-admin-login .login-header h2 {
+  font-size: 1.75rem;
   font-weight: 800;
   color: var(--gs-text-dark);
-}
-
-.page-admin-login .login-logo h1 span {
-  color: var(--gs-green-primary);
 }
 
 .page-admin-login .login-subtitle {
   font-size: 0.92rem;
   color: var(--gs-text-secondary);
-  margin-top: 4px;
+  margin-top: 6px;
 }
 
 .page-admin-login .error-message {
@@ -74,7 +226,7 @@
   border: 1px solid var(--gs-status-rejected-bd);
   color: var(--gs-status-rejected-fg);
   font-size: 0.88rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .page-admin-login .form-group {
@@ -89,6 +241,10 @@
   font-weight: 600;
   color: var(--gs-text-dark);
   margin-bottom: 7px;
+}
+
+.page-admin-login .form-group label svg {
+  color: var(--gs-green-secondary);
 }
 
 .page-admin-login .input-group {
@@ -107,11 +263,11 @@
 
 .page-admin-login .input-group input {
   width: 100%;
-  min-height: 46px;
+  min-height: 48px;
   padding: 10px 44px 10px 42px;
   border-radius: 12px;
-  border: 1px solid var(--gs-border-strong);
-  background-color: var(--gs-cream-soft);
+  border: 1px solid var(--gs-input-border);
+  background-color: var(--gs-input-bg);
   color: var(--gs-text-dark);
   font-size: 0.95rem;
   transition: border-color var(--gs-transition), background-color var(--gs-transition), box-shadow var(--gs-transition);
@@ -126,10 +282,10 @@
 
 .page-admin-login .toggle-password {
   position: absolute;
-  right: 10px;
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
+  right: 8px;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
   border: none;
   background: transparent;
   color: var(--gs-text-secondary);
@@ -146,9 +302,9 @@
 
 .page-admin-login .login-btn {
   width: 100%;
-  min-height: 46px;
-  margin-top: 6px;
-  border-radius: var(--gs-radius-pill);
+  min-height: 48px;
+  margin-top: 8px;
+  border-radius: 12px;
   border: none;
   background-color: var(--gs-green-primary);
   color: var(--gs-white);
@@ -173,8 +329,55 @@
   cursor: not-allowed;
 }
 
+.page-admin-login .login-footer-note {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--gs-border);
+  font-size: 0.82rem;
+  color: var(--gs-text-secondary);
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .page-admin-login .login-split-frame {
+    grid-template-columns: 1fr;
+    border-radius: 22px;
+    min-height: auto;
+  }
+
+  .page-admin-login .login-side-panel {
+    border-radius: 22px;
+    padding: 24px 20px;
+  }
+
+  .page-admin-login .login-side-brand {
+    margin-bottom: 14px;
+    padding-bottom: 0;
+  }
+
+  .page-admin-login .login-side-highlights {
+    display: none;
+  }
+
+  .page-admin-login .login-side-desc {
+    margin-bottom: 0;
+  }
+
+  .page-admin-login .login-form-panel {
+    padding: 30px 24px;
+  }
+}
+
 @media (max-width: 480px) {
-  .page-admin-login .login-card {
-    padding: 28px 20px;
+  .page-admin-login .login-shell-wrap {
+    padding: 18px 0 28px;
+  }
+
+  .page-admin-login .login-side-panel {
+    padding: 22px 18px;
+  }
+
+  .page-admin-login .login-form-panel {
+    padding: 24px 18px;
   }
 }

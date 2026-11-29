@@ -364,7 +364,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
-  margin-bottom: 16px;
+  margin-bottom: 4px;
 }
 
 @media (max-width: 680px) {
@@ -382,7 +382,7 @@
   padding: 16px;
   border-radius: 14px;
   border: 1.5px solid var(--gs-border-strong);
-  background-color: var(--gs-cream-soft);
+  background-color: var(--gs-cream);
   color: var(--gs-text-dark);
   cursor: pointer;
   transition: border-color var(--gs-transition), background-color var(--gs-transition), box-shadow var(--gs-transition);
