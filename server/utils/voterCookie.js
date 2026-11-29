@@ -63,10 +63,11 @@ function getOrIssueVoterCookie(req, res) {
 
   const voterId = crypto.randomBytes(16).toString('hex');
   const signedValue = signVoterId(voterId);
+  const isProduction = env.nodeEnv === 'production';
   res.cookie(env.voterCookieName, signedValue, {
     httpOnly: true,
-    sameSite: 'lax',
-    secure: env.nodeEnv === 'production',
+    sameSite: isProduction ? 'none' : 'lax',
+    secure: isProduction,
     path: '/',
     maxAge: 365 * 24 * 60 * 60 * 1000,
   });

@@ -9,6 +9,7 @@ const adminRoutes = require('./routes/adminRoutes');
 const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
+app.set('trust proxy', 1);
 
 app.use(
   helmet({
@@ -16,9 +17,33 @@ app.use(
   })
 );
 
+function normalizeOrigin(origin) {
+  return String(origin || '').trim().replace(/\/+$/, '');
+}
+
 app.use(
   cors({
-    origin: env.clientOrigin.split(',').map((o) => o.trim()),
+    origin(origin, callback) {
+      if (!origin) {
+        return callback(null, true);
+      }
+
+      const configuredOrigins = String(env.clientOrigin || '')
+        .split(',')
+        .map(normalizeOrigin)
+        .filter(Boolean);
+
+      if (configuredOrigins.includes('*')) {
+        return callback(null, origin);
+      }
+
+      const normalizedRequestOrigin = normalizeOrigin(origin);
+      if (configuredOrigins.includes(normalizedRequestOrigin)) {
+        return callback(null, origin);
+      }
+
+      return callback(null, false);
+    },
     credentials: true,
   })
 );

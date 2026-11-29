@@ -1521,3 +1521,110 @@ describe('GramSetu Backend Unit & Integration Tests (Mocked DB)', () => {
     assert.equal(lookupRows[0].complaint_id, 'GS-2026-77001');
   });
 });
+
+describe('Cross-origin cookies and CORS configuration', () => {
+  const originalExecute = pool.execute;
+  const originalNodeEnv = env.nodeEnv;
+  const originalClientOrigin = env.clientOrigin;
+
+  after(() => {
+    pool.execute = originalExecute;
+    env.nodeEnv = originalNodeEnv;
+    env.clientOrigin = originalClientOrigin;
+  });
+
+  it('issues SameSite=None; Secure cookies in production behind a reverse proxy', async () => {
+    const hash = await bcrypt.hash('admin', 4);
+    pool.execute = async (sql) => {
+      if (sql.includes('WHERE username = ?')) {
+        return [[{
+          id: 1,
+          name: 'Kondapalli Panchayath',
+          username: 'kondapalli',
+          password: hash,
+          email: 'kondapalli@panchayath.in',
+          status: 'active',
+        }]];
+      }
+      if (sql.includes('FROM panchayaths WHERE id = ?')) {
+        return [[{ id: 1, name: 'Kondapalli Panchayath', username: 'kondapalli', email: '', status: 'active' }]];
+      }
+      if (sql.includes('FROM villages WHERE panchayath_id = ?')) {
+        return [[{ id: 1, name: 'Kondapalli' }]];
+      }
+      return [[]];
+    };
+
+    try {
+      env.nodeEnv = 'production';
+      const loginRes = await invokeApp(app, {
+        method: 'POST',
+        url: '/api/admin/login',
+        headers: { 'x-forwarded-proto': 'https' },
+        body: { username: 'kondapalli', password: 'admin' },
+      });
+      assert.equal(loginRes.status, 200);
+      const setCookie = String(loginRes.headers['set-cookie']);
+      assert.match(setCookie, /HttpOnly/i);
+      assert.match(setCookie, /SameSite=None/i);
+      assert.match(setCookie, /Secure/i);
+
+      const logoutRes = await invokeApp(app, {
+        method: 'POST',
+        url: '/api/admin/logout',
+        headers: { 'x-forwarded-proto': 'https' },
+      });
+      assert.equal(logoutRes.status, 200);
+      const clearCookie = String(logoutRes.headers['set-cookie']);
+      assert.match(clearCookie, /SameSite=None/i);
+      assert.match(clearCookie, /Secure/i);
+    } finally {
+      env.nodeEnv = originalNodeEnv;
+    }
+  });
+
+  it('echoes requesting Origin for CLIENT_ORIGIN=* and normalized origin lists with credentials', async () => {
+    try {
+      env.clientOrigin = '*';
+      const wildcardPreflight = await invokeApp(app, {
+        method: 'OPTIONS',
+        url: '/api/admin/login',
+        headers: {
+          Origin: 'https://gramsetu-client.vercel.app',
+          'Access-Control-Request-Method': 'POST',
+        },
+      });
+      assert.equal(wildcardPreflight.status, 204);
+      assert.equal(
+        wildcardPreflight.headers['access-control-allow-origin'],
+        'https://gramsetu-client.vercel.app'
+      );
+      assert.equal(wildcardPreflight.headers['access-control-allow-credentials'], 'true');
+
+      env.clientOrigin = 'http://localhost:5173/, https://gramsetu.vercel.app/';
+      const allowedRes = await invokeApp(app, {
+        method: 'OPTIONS',
+        url: '/api/admin/me',
+        headers: {
+          Origin: 'https://gramsetu.vercel.app',
+          'Access-Control-Request-Method': 'GET',
+        },
+      });
+      assert.equal(allowedRes.status, 204);
+      assert.equal(allowedRes.headers['access-control-allow-origin'], 'https://gramsetu.vercel.app');
+      assert.equal(allowedRes.headers['access-control-allow-credentials'], 'true');
+
+      const blockedRes = await invokeApp(app, {
+        method: 'OPTIONS',
+        url: '/api/admin/me',
+        headers: {
+          Origin: 'https://evil.example.com',
+          'Access-Control-Request-Method': 'GET',
+        },
+      });
+      assert.equal(blockedRes.headers['access-control-allow-origin'], undefined);
+    } finally {
+      env.clientOrigin = originalClientOrigin;
+    }
+  });
+});

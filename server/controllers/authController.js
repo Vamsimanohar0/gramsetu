@@ -4,10 +4,11 @@ const complaintService = require('../services/complaintService');
 const { validateLogin } = require('../validators/complaintValidator');
 
 function getCookieOptions() {
+  const isProduction = env.nodeEnv === 'production';
   return {
     httpOnly: true,
-    sameSite: 'lax',
-    secure: env.nodeEnv === 'production',
+    sameSite: isProduction ? 'none' : 'lax',
+    secure: isProduction,
     maxAge: 8 * 60 * 60 * 1000,
     path: '/',
   };
